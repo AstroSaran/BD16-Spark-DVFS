@@ -5,6 +5,17 @@ export SPARK_HOME="$(python -c 'import pathlib,pyspark;print(pathlib.Path(pyspar
 export BD16_RESULT_DIR=worker-results
 mkdir -p build worker-results
 python prepare.py
+if [[ "${BD16_TRANSFER:-0}" == 1 ]]; then
+  python - <<'PY'
+import gzip
+with gzip.open("data/web-Google.txt.gz","rt") as src, open("data/5.tsv","w") as dst:
+    for i,line in enumerate(x for x in src if x.strip() and not x.startswith("#")):
+        if i%5==0:
+            a,b=map(int,line.split())
+            print(a,b,sep="\t",file=dst)
+assert i+1==5105039
+PY
+fi
 javac -cp "$SPARK_HOME/jars/*" -d build Profile.java
 jar cf profile.jar -C build .
 {
@@ -27,5 +38,7 @@ for slots in 2 4; do
   echo "END spark$slots.csv"
 done
 sha256sum worker-results/spark*.csv
-python replay.py --folder worker-results
-cat worker-results/summary.csv
+if [[ "${BD16_TRANSFER:-0}" != 1 ]]; then
+  python replay.py --folder worker-results
+  cat worker-results/summary.csv
+fi

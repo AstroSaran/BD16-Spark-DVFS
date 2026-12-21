@@ -1,4 +1,4 @@
-name: BD16 two-worker Spark validation
+name: BD16 transfer to three unseen Spark workloads
 on:
   push:
     branches: ['experiment/stage-forecast-20261221']
@@ -27,7 +27,7 @@ jobs:
           python -m pip install pyspark==4.0.1
           mkdir -p data
           curl --fail --retry 3 --max-time 180 -o data/web-Google.txt.gz https://snap.stanford.edu/data/web-Google.txt.gz
-          bash worker-test.sh
+          BD16_TRANSFER=1 bash worker-test.sh
       - uses: actions/upload-artifact@v4
         with:
           name: worker-traces

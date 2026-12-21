@@ -11,7 +11,8 @@ import scala.Tuple2;
 /** Collect stage aggregates only. No user names, hosts, or raw Spark event logs are exported. */
 public class Profile {
     static final int PARTS = 8, ROUNDS = 3;
-    static final String[] JOBS = {"TokenCount", "RangeSort", "PageRank", "KMeans"};
+    static final boolean TRANSFER="1".equals(System.getenv("BD16_TRANSFER"));
+    static final String[] JOBS = TRANSFER ? new String[]{"InHistogram","HubMax","CrossBlock"} : new String[]{"TokenCount", "RangeSort", "PageRank", "KMeans"};
     static final class Metric {
         long start, end, run, cpu, gc, read, written, peak, spill;
         int tasks;
@@ -86,6 +87,32 @@ public class Profile {
     }
     static double run(JavaSparkContext sc, Input d, String job) {
         JavaRDD<Long> edges=sc.parallelize(d.edges,PARTS);
+        if(job.equals("InHistogram")){
+            // Count vertices of each positive in-degree using two shuffles.
+            Map<Long,Long> hist=edges.mapToPair(e->new Tuple2<>(e.intValue(),1L))
+                    .reduceByKey(Long::sum,PARTS).values().mapToPair(v->new Tuple2<>(v,1L))
+                    .reduceByKey(Long::sum,PARTS).collectAsMap();
+            long mass=0;
+            for(var p:hist.entrySet()) mass+=p.getKey()*p.getValue();
+            if(mass!=d.edges.size()) throw new AssertionError("Histogram");
+            return hist.size();
+        }
+        if(job.equals("HubMax")){
+            long result=edges.mapToPair(e->new Tuple2<>((int)(e>>>32),1L))
+                .reduceByKey(Long::sum,PARTS).values().reduce(Math::max);
+            int check=0;
+            for(int v:d.nodes) check=Math.max(check,d.out[v]);
+            if(result!=check) throw new AssertionError("Hub degree");
+            return result;
+        }
+        if(job.equals("CrossBlock")){
+            // A map-only cut count for eight contiguous vertex ID ranges.
+            long cut=edges.filter(e->(e>>>32)/125000!=e.intValue()/125000).count();
+            long check=0;
+            for(long e:d.edges) if((e>>>32)/125000!=(int)e/125000) check++;
+            if(cut!=check) throw new AssertionError("Block cut");
+            return cut;
+        }
         if(job.equals("TokenCount")){
             long sum=edges.flatMapToPair(x->Arrays.asList(new Tuple2<>((int)(x>>>32),1L),
                          new Tuple2<>(x.intValue(),1L)).iterator())
@@ -177,7 +204,7 @@ public class Profile {
             Tracker tracker=new Tracker();
             sc.sc().addSparkListener(tracker);
             out.println("workload,stride,slots,repeat,stage,spark_id,stage_ms,tasks,executor_ms,cpu_ns,gc_ms,read_bytes,write_bytes,peak_bytes,spill_bytes,wall_ms,check");
-            for(int stride:new int[]{50,10}){
+            for(int stride: (TRANSFER ? new int[]{50,10,5} : new int[]{50,10})){
                 Input input=new Input(stride);
                 for(int i=0;i<=repeats;i++){
                     for(int j=0;j<JOBS.length;j++){
