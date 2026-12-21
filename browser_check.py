@@ -1,44 +1,89 @@
-"""Browser smoke test for the standalone file and the local inference server."""
-from playwright.sync_api import sync_playwright
-import shutil,sys,subprocess,time,urllib.request
+"""Test the downloaded file without a network, API, scheduler, imports and mobile layout."""
+import base64, shutil, sys, subprocess, time, urllib.request, json, gzip, os
 from pathlib import Path
-run=Path(sys.argv[1] if len(sys.argv)>1 else 'run')
-http='http://127.0.0.1:8616'
-p=subprocess.Popen([sys.executable,'-S','serve.py','--out',str(run)])
+from playwright.sync_api import sync_playwright
+folder=Path('run')
+spark='--spark' in sys.argv
+p=subprocess.Popen([sys.executable,*([] if spark else ['-S']),'serve.py','--port','0',*(['--spark'] if spark else [])],stdout=subprocess.PIPE,text=True)
+def screenshot(page,tag):
+    # Capture only the project's own deterministic test input on the hosted test runner.
+    if os.environ.get('GITHUB_ACTIONS')=='true':
+        data=page.screenshot(type='jpeg',quality=78)
+        for offset in range(0,len(data),3000):
+            print('IMAGE',tag,offset,base64.b64encode(data[offset:offset+3000]).decode())
 try:
-    for _ in range(45):
-        try:
-            with urllib.request.urlopen(http+'/api/model',timeout=1) as r: assert r.status==200
-            break
-        except OSError: time.sleep(1)
+    http=p.stdout.readline().strip()
+    assert http.startswith('http://127.0.0.1:')
     with sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=shutil.which('google-chrome'),headless=True)
-        for link in [(run/'BD16_Offline.html').resolve().as_uri(),http]:
-            page=b.new_page(viewport={'width':1350,'height':940})
-            err=[]
-            page.on('pageerror',lambda exc:err.append(str(exc)))
-            if link.startswith('file'):page.context.set_offline(True)
+        for link in ([(folder/'BD16_Offline.html').resolve().as_uri(),http] if not spark else [http]):
+            page=b.new_page(viewport={'width':1500,'height':1050})
+            page.set_default_timeout(15000)
+            errors=[]
+            page.on('pageerror',lambda e: (errors.append(str(e)),print('JS ERROR',e,flush=True)))
+            if link!=http:page.context.set_offline(True)
             page.goto(link)
-            page.wait_for_selector('#stages button',timeout=8000)
-            assert len(page.locator('#stages button').all())==6
-            print('Mode',page.locator('#mode').inner_text())
-            if link==http:assert 'Local inference' in page.locator('#mode').text_content()
-            page.locator('#stages button').nth(2).click()
-            assert '3 / 6' in page.locator('#position').text_content()
-            page.locator('#split').select_option('Unseen')
-            page.locator('#job').select_option('InHistogram')
-            page.locator('#beta').select_option('2.0')
-            page.locator('#policy').select_option('Margin')
-            page.wait_for_function("document.querySelector('#stepTitle').textContent.includes('InHistogram')")
-            page.locator('#bench').click()
-            assert page.locator('#scores tbody tr').count()==8
-            page.locator('#twin').click()
-            page.set_viewport_size({'width':390,'height':844})
-            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-            assert not err,err
+            page.wait_for_function('run && run.count>=4')
+            assert page.evaluate("run.rows.every(x=>x.answer===run.rows[0].answer)")
+            assert page.evaluate("run.rows[0].slots===2&&run.rows[1].slots===4")
+            if link!=http:
+                page.wait_for_function('run.count>=11')
+                screenshot(page,'desk')
+                page.set_viewport_size({'width':390,'height':844})
+                page.wait_for_timeout(250)
+                screenshot(page,'phone')
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.set_viewport_size({'width':1440,'height':980})
+                page.locator('[data-plan="4"]').click()
+                page.wait_for_function('run.rows.at(-1).policy==="4" && run.rows.at(-1).slots===4')
+                page.locator('#budget').fill('5')
+                page.wait_for_function('run.rows.at(-1).target===5')
+                page.locator('#toggle').click()
+                page.wait_for_timeout(150)
+                before=page.evaluate('run.count')
+                page.wait_for_timeout(900)
+                assert before==page.evaluate('run.count')
+                page.locator('#toggle').click()
+                page.wait_for_function('n=>run.count>n',arg=before)
+                page.locator('#stop').click()
+                page.locator('#configure').click()
+                page.locator('#job').select_option('InDegree')
+                page.locator('#source').select_option('file')
+                page.locator('#inputFile').set_input_files({'name':'edges.csv','mimeType':'text/csv','buffer':b'source,target\n1,2\n2,1\n3,2\n0,2\n'})
+                page.locator('#start').click()
+                page.wait_for_function('run.job==="InDegree"&&run.count>0')
+                assert page.evaluate('run.rows[0].answer')==3
+                page.locator('#stop').click()
+                page.locator('[data-page="history"]').click()
+                page.locator('summary').first.click()
+                with page.expect_download() as d:page.locator('[data-dl]').first.click()
+                assert d.value.suggested_filename.endswith('.csv')
+                page.locator('[data-page="live"]').click()
+            else:
+                page.locator('#configure').click()
+                page.locator('#engine').select_option('Spark' if spark else 'Python')
+                page.locator('#size').select_option('102101')
+                page.locator('#start').click()
+                page.wait_for_function('run.engine!=="Browser"&&run.count>=2',timeout=95000)
+                page.locator('#toggle').click()
+                print('CHECK server',page.evaluate('run.rows[0]'),flush=True)
+                assert page.evaluate('run.rows[0].answer===39 && run.rows[1].answer===39')
+                assert not spark or page.evaluate('run.rows[0].jobs.length===3')
+            page.locator('[data-page="replay"]').click()
+            page.wait_for_selector('#timeline button')
+            assert page.locator('#timeline button').count()==6
+            page.locator('#timeline button').nth(3).click()
+            page.locator('#split').select_option('Full')
+            page.locator('#workload').select_option('CrossBlock')
+            page.locator('#repeat').select_option('10')
+            page.wait_for_function("document.querySelector('#savedStats').textContent.includes('-6.0')")
+            page.locator('[data-page="models"]').click()
+            assert page.locator('#heat tbody tr').count()==8
+            page.locator('[data-page="live"]').click()
+            assert not errors,errors
+            print('PASS','hosted' if link==http else 'disconnected',flush=True)
             page.close()
         b.close()
-    print('Standalone replay and local inference passed.')
 finally:
     p.terminate()
-    p.wait(timeout=10)
+    p.wait(timeout=15)

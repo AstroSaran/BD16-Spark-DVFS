@@ -1,5 +1,6 @@
 """Run python -S serve.py for local inference, or --export to build a disconnected replay."""
-import argparse, gzip, json, webbrowser
+import argparse, gzip, json, webbrowser, sys, secrets, traceback
+from live_compute import Live
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
@@ -26,7 +27,7 @@ class Lab:
         result,steps=simulate(x,repeat,beta,mode,guard)
         fixed,_=simulate(x,repeat,beta,'Fixed')
         return [result['deadline_ms'],fixed['joules'],[[s[k] for k in FIELDS] for s in steps]]
-    def export(self,path,live=False):
+    def export(self,path,live=False,connection=None):
         ev=self.folder/'evaluation'
         items={}
         def key(r):
@@ -41,11 +42,14 @@ class Lab:
                     search=read(self.folder/'search.csv'),train=json.loads((self.folder/'training.json').read_text()),
                     cost=read(self.folder/'overhead.csv'))
         text=(ROOT/'dashboard.html').read_text(encoding='utf-8')
+        for name in ('style.css','graph.js','topology.js','app.js'):
+            text=text.replace('/*'+name+'*/',(ROOT/'console'/name).read_text(encoding='utf-8'))
         data=json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
         path.write_text(text.replace('/*PAYLOAD*/null',data),encoding='utf-8')
         if live:
             # Keep the standalone file complete. The API serves just the selected trajectory.
             payload['trials']={}
+            payload['connection']=connection
             payload['search']=[{'model':p['model'],'loss':p['loss']} for p in payload['search']]
             compact=json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
             return text.replace('/*PAYLOAD*/null',compact).encode('utf-8')
@@ -61,9 +65,15 @@ def main():
     p.add_argument('--export',type=Path)
     p.add_argument('--port',type=int,default=8616)
     p.add_argument('--open',action='store_true')
+    p.add_argument('--spark',action='store_true',help='Enable a local[4] Spark engine instead of the Python pool')
     a=p.parse_args()
     lab=Lab(a.out,a.archive,a.worker if a.worker.is_dir() else None,a.transfer if a.transfer.is_dir() else None,a.scale if a.scale.is_dir() else None)
-    html=lab.export(a.export or a.out/'BD16_Offline.html',live=not a.export)
+    live=Live(a.spark)
+    if a.spark:
+        from importlib.util import find_spec
+        if find_spec('pyspark') is None: p.error('Install PySpark first or omit --spark')
+    html=lab.export(a.export or a.out/'BD16_Offline.html',live=not a.export,
+                    connection={'engine':'Spark' if a.spark else 'Python','key':live.secret})
     if a.export:
         print('Exported',a.export,len(html),'bytes')
         return
@@ -83,9 +93,32 @@ def main():
             self.end_headers()
             for i in range(0,len(data),8192):
                 self.wfile.write(data[i:i+8192])
+        def do_POST(self):
+            port=self.server.server_port
+            origins={f'http://127.0.0.1:{port}',f'http://localhost:{port}'}
+            if self.path!='/api/batch':return self.reply(b'{}',status=404)
+            if (self.headers.get('Origin') not in origins or
+                    not secrets.compare_digest(self.headers.get('X-BD16','').encode(),live.secret.encode())):
+                return self.reply(b'{}',status=403)
+            try:
+                self.connection.settimeout(15)
+                count=int(self.headers.get('Content-Length','0'))
+                if count<=0 or count>512:raise ValueError()
+                data=json.loads(self.rfile.read(count))
+                result=live.batch(data)
+                self.reply(json.dumps(result,allow_nan=False).encode())
+            except (ValueError,KeyError,TypeError):
+                self.reply(b'{"error":"Invalid batch"}',status=400)
+            except BlockingIOError:
+                self.reply(b'{"error":"A previous batch is finishing. Please retry."}',status=409)
+            except (ConnectionAbortedError,BrokenPipeError,ConnectionResetError):pass
+            except Exception:
+                traceback.print_exc()
+                self.reply(b'{"error":"The engine failed. Check the server log or switch to Browser."}',status=500)
         def do_GET(self):
             url=urlparse(self.path)
             if url.path=='/': return self.reply(html,'text/html')
+            if url.path=='/api/progress':return self.reply(json.dumps(live.info()).encode())
             if url.path=='/api/model': return self.reply(json.dumps(lab.bundle[0]).encode())
             if url.path!='/api/replay':return self.reply(b'{}',status=404)
             try:
@@ -99,5 +132,7 @@ def main():
         url='http://127.0.0.1:'+str(server.server_port)+'/'
         print(url,flush=True)
         if a.open:webbrowser.open(url)
-        server.serve_forever()
+        try:server.serve_forever()
+        except KeyboardInterrupt:pass
+        finally:live.close()
 if __name__=='__main__':main()

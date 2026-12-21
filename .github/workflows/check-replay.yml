@@ -1,8 +1,8 @@
-name: Verify cloud model import and offline replay
+name: Verify live console, local inference and Spark
 on:
   push:
     branches: ['experiment/stage-forecast-20261221']
-    paths: ['.github/workflows/check-replay.yml','engine.py','dashboard.html','serve.py','browser_check.py','full-results/**']
+    paths: ['.github/workflows/check-replay.yml','console/**','engine.py','dashboard.html','serve.py','browser_check.py','full-results/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,9 +10,6 @@ jobs:
   replay:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,26 +17,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Test a clean installation with only the standard library
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Load the portable study and verify offline scheduling
         run: |
           python -S install_model.py
           python -S audit.py
           python -m unittest -v
-      - name: Replay in a disconnected browser and through the API
+          python -S local_check.py
+      - name: Run Chromium offline and through the Python backend
         run: |
-          python -m pip install playwright
-          python browser_check.py
-      - name: Measure learning curves using all development family subsets
+          python -m pip install -q playwright
+          python -u browser_check.py
+      - name: Launch Spark jobs through the browser
         run: |
-          python -m pip install -r requirements-cloud.txt
-          python learning.py
-          echo 'BEGIN LEARNING'
-          cat run/learning.csv
-          echo 'END LEARNING'
-          sha256sum run/learning.csv
-          python plots.py
+          python -m pip install -q pyspark==4.0.1
+          python -u browser_check.py --spark
       - uses: actions/upload-artifact@v4
         with:
-          name: verified-replay
-          path: run/
+          name: live-console
+          path: run/BD16_Offline.html
           retention-days: 2
