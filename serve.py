@@ -111,14 +111,16 @@ def main():
             port=self.server.server_port
             origins={f'http://127.0.0.1:{port}',f'http://localhost:{port}'}
             if self.path!='/api/batch':return self.reply(b'{}',status=404)
-            if (self.headers.get('Origin') not in origins or
-                    not secrets.compare_digest(self.headers.get('X-BD16','').encode(),live.secret.encode())):
-                return self.reply(b'{}',status=403)
             try:
                 self.connection.settimeout(15)
                 count=int(self.headers.get('Content-Length','0'))
                 if count<=0 or count>512:raise ValueError()
-                data=json.loads(self.rfile.read(count))
+                # Drain the bounded body before a 403. Unread bytes can cause a TCP reset on Windows.
+                raw=self.rfile.read(count)
+                if (self.headers.get('Origin') not in origins or
+                        not secrets.compare_digest(self.headers.get('X-BD16','').encode(),live.secret.encode())):
+                    return self.reply(b'{}',status=403)
+                data=json.loads(raw)
                 result=live.batch(data)
                 self.reply(json.dumps(result,allow_nan=False).encode())
             except (ValueError,KeyError,TypeError):
