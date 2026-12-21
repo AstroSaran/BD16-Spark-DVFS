@@ -1,0 +1,23 @@
+https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/50838537973
+Spark 4.0.1
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6973P-C
+Two Spark workers on one Linux VM. One executor per worker.
+26/12/21 15:50:39 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261221155039-0000/0 on worker-20261221155038-127.0.0.1-40805 (127.0.0.1:40805) with 1 core(s)
+26/12/21 15:50:39 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261221155039-0000/1 on worker-20261221155038-127.0.0.1-35487 (127.0.0.1:35487) with 1 core(s)
+	User time (seconds): 153.57
+	System time (seconds): 6.46
+	Percent of CPU this job got: 266%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:00.07
+	Maximum resident set size (kbytes): 1780236
+	Average resident set size (kbytes): 0
+26/12/21 15:51:38 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261221155138-0000/0 on worker-20261221155137-127.0.0.1-38305 (127.0.0.1:38305) with 2 core(s)
+26/12/21 15:51:38 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261221155138-0000/1 on worker-20261221155137-127.0.0.1-33855 (127.0.0.1:33855) with 2 core(s)
+	User time (seconds): 172.24
+	System time (seconds): 6.83
+	Percent of CPU this job got: 326%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:54.76
+	Maximum resident set size (kbytes): 1251644
+	Average resident set size (kbytes): 0
+f4bbe41add1f87ea7801e0f260a4a8ae6b578a38b722b48d7c04763133d9062a  worker-results/spark2.csv
+85a810631b0859c2453e2e64eeec7f3d06e727e32ebf285fc644da5b213a517a  worker-results/spark4.csv
