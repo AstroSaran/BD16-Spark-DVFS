@@ -1,0 +1,48 @@
+name: Profile Spark and replay BD16
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/benchmark.yml'
+      - 'Profile.java'
+      - 'benchmark.sh'
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check scheduler
+        run: python -m unittest -v
+      - name: Collect Spark traces
+        run: |
+          python -m pip install pyspark==4.0.1
+          curl --fail --retry 3 --max-time 180 -o /tmp/web-Google.txt.gz https://snap.stanford.edu/data/web-Google.txt.gz
+          python prepare.py /tmp/web-Google.txt.gz
+          bash benchmark.sh
+      - name: Print profiles and summary tables for review
+        run: |
+          for f in results/{dataset.json,environment.txt,spark2.csv,spark4.csv,summary.csv,sensitivity.csv,by_job.csv}; do
+            echo "BEGIN $f"
+            cat "$f"
+            echo "END $f"
+          done
+          sha256sum results/*
+      - name: Export metrics
+        uses: actions/upload-artifact@v4
+        with:
+          name: bd16-metrics
+          path: results/
+          if-no-files-found: error
