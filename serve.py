@@ -41,6 +41,20 @@ class Lab:
                     summary=read(ev/'summary.csv'),scores=read(ev/'scores.csv'),cv=read(self.folder/'comparison.csv'),
                     search=read(self.folder/'search.csv'),train=json.loads((self.folder/'training.json').read_text()),
                     cost=read(self.folder/'overhead.csv'))
+        # A reference time ratio only. The live engine calibrates it to measured local batches.
+        priors={}
+        _,selected,margin=self.policies['Selected']
+        for name,proxy in [('PageRank','PageRank'),('InDegree','InHistogram'),('CrossBlock','CrossBlock')]:
+            priors[name]=[]
+            for source in ('Workers','Unseen','Full'):
+                if source not in self.inputs:continue
+                profiles=self.inputs[source][0]
+                for workload,stride in cases(profiles):
+                    if proxy!=workload:continue
+                    pred,_=forecast(profiles,workload,stride,selected)
+                    priors[name].append({'n':(5105039+stride-1)//stride,'workload':proxy,
+                        'pair':[sum(x[c].ms for x in pred) for c in (2,4)],'split':source})
+        payload['priors']=priors
         text=(ROOT/'dashboard.html').read_text(encoding='utf-8')
         for name in ('style.css','graph.js','topology.js','app.js'):
             text=text.replace('/*'+name+'*/',(ROOT/'console'/name).read_text(encoding='utf-8'))

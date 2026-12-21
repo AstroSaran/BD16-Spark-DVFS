@@ -50,7 +50,7 @@ function renderLanes(){
  board?.showLane()
 }
 function results(xs){
- return head(['Batch','Time','Workers','Edges','Latency','Deadline','Status','Output'],xs.map(x=>row([mono('#'+String(x.id).padStart(3,'0')),x.t,x.slots,num(x.rows),fmt(x.ms,2)+' ms',x.target+' ms',x.ok?'<span class="green">On time</span>':'<span class="orange">Late</span>',esc(x.detail)+(x.jobs?.length?' · Spark jobs '+x.jobs.join(', '):'')])) )
+ return head(['Batch','Time','Workers','Edges','Latency','Deadline','Status','Output'],xs.map(x=>row([mono('#'+String(+x.id).padStart(3,'0')),esc(x.t),Number(x.slots),esc(num(+x.rows)),fmt(x.ms,2)+' ms',Number(x.target)+' ms',x.ok?'<span class="green">On time</span>':'<span class="orange">Late</span>',esc(x.detail)+(x.jobs?.length?' · Spark jobs '+esc(x.jobs.join(', ')):'')])) )
 }
 function drawChart(){
  const a=run.rows.slice(-36),w=Math.max(300,$('chart').clientWidth),h=$('chart').clientHeight||170,sw=w-62,sh=h-38;
@@ -69,6 +69,19 @@ function drawChart(){
  const ys=run.rows.map(q=>q.ms);
  $('percentiles').innerHTML=['Median','P95','Peak'].map((k,i)=>'<span>'+k+' &nbsp;<b>'+(ys.length?fmt([percentile(ys,.5),percentile(ys,.95),Math.max(...ys)][i])+' ms':'—')+'</b></span>').join('')
 }
+const raceSequence=[2,4,2,4,4,2,2,4,4,2,2,4];
+function showComparison(){
+ if(!run?.race)return;
+ const a=run.rows.slice(2),sets=[2,4].map(k=>a.filter(x=>x.slots===k)),med=sets.map(z=>percentile(z.map(x=>x.ms),.5)),n=a.length;
+ const max=Math.max(.001,...med);
+ let title=run.count<12?(run.state==='Stopped'?'Comparison stopped':'Comparing worker counts'):'Comparison complete';
+ let outcome=n===10?(med[0]===med[1]?'Equal median latency.':(med[0]<med[1]?'Two':'Four')+' workers reduced median latency by '+pct(100*(1-Math.min(...med)/max))+'.'):'Two warm-ups excluded. '+n+' of 10 timed batches complete.';
+ $('race').innerHTML='<div class="split"><h2>'+title+'</h2><span class="muted">'+outcome+'</span></div><div class="raceGrid">'+[2,4].map((k,i)=>'<div><div class="split"><span>'+k+' workers</span><span class="num">'+(sets[i].length?fmt(med[i],2)+' ms':'—')+'</span><span class="small">'+sets[i].filter(x=>x.ok).length+'/'+sets[i].length+' on time</span></div><div class="track"><div style="width:'+100*med[i]/max+'%"></div></div></div>').join('')+'</div>'
+}
+$('compare').onclick=()=>{
+ const {job,n,engine,input}=run;
+ start({job,n,engine,input,limit:12,race:true,target:+$('budget').value})
+};
 function metrics(){
  let a=run.rows,q=a.at(-1),n=run.count,rate=run.total*1000/Math.max(1,elapsed(run)),late=n-run.hits;
  $('stats').innerHTML=stat(0,'Throughput',n?short(rate):'—','edges/s','Including batch interval',a.map(x=>x.rate))+
@@ -80,7 +93,15 @@ function metrics(){
 }
 function decision(r){
  const a=r.times[2],b=r.times[4],n=r.count,target=+$('budget').value;
- if(r.policy!=='auto')return [+r.policy,'Manual allocation','The next batch is split into '+r.policy+' partitions. The deadline still determines whether it finishes on time.'];
+ if(r.race)return [raceSequence[n]||2,'Paired worker test',n<2?'First warming up both worker counts.':'Alternating the order of each two- and four-worker pair. The target is fixed for all 12 batches.'];
+ if(r.policy==='ml'&&a&&b&&D.priors?.[r.job]?.length){
+  const p=D.priors[r.job].slice().sort((i,j)=>Math.abs(i.n-r.n)-Math.abs(j.n-r.n))[0],ratio=p.pair[0]/p.pair[1],weight=Math.min(.5,2/(n+1));
+  let two=(1-weight)*a+weight*b*ratio,four=(1-weight)*b+weight*a/ratio;
+  let chosen=two*(1+D.spec.guard)<=target||two<four?2:4;
+  if(n%10===0)chosen=6-chosen;
+  return [chosen,D.spec.name+' assist · '+fmt(weight*100,0)+'% prior',p.workload+' at '+short(p.n)+' edges. Local blend for 2 / 4 lanes is '+fmt(two)+' / '+fmt(four)+' ms. '+(n%10===0?'Probe batch.':'Experimental forecast.')];
+ }
+ if(r.policy!=='auto'&&r.policy!=='ml')return [+r.policy,'Manual allocation','The next batch is split into '+r.policy+' partitions. The deadline still determines whether it finishes on time.'];
  if(!a||!b)return [!a?2:4,'Calibrating workers','Measuring both pool sizes on the same input before choosing a worker count.'];
  const fit=a*1.15<=target,chosen=fit?2:(a<=b?2:4);
  if(n>0&&n%10===0)return [6-chosen,'Checking the alternative','One probe every ten batches keeps both timing estimates current.'];
@@ -98,7 +119,11 @@ function state(s){
  if(run.state==='Running')run.activeTime=elapsed(run);run.state=s;run.since=performance.now();
  $('status').textContent=s;$('status').classList.toggle('rest',s!=='Running');
  $('toggle').innerHTML=s==='Running'?icon('pause')+'Pause':icon('play')+(s==='Paused'?'Resume':'Run again');
- $('stop').disabled=s==='Stopped';$('phase').textContent=s+' · '+run.count+' batches';renderLanes();plan()
+ $('stop').disabled=s==='Stopped';
+ const lock=!!run.race&&s!=='Stopped';
+ $('compare').disabled=lock||run.busy;$('budget').disabled=lock;
+ document.querySelectorAll('[data-plan]').forEach(x=>x.disabled=lock);
+ $('phase').textContent=s+' · '+run.count+' batches';renderLanes();plan()
 }
 function snapshot(r){
  if(!r||!r.count)return;
@@ -108,7 +133,7 @@ function snapshot(r){
 }
 function stopRun(){
  if(!run||run.state==='Stopped')return;
- clearTimeout(run.timer);state('Stopped');run.pool?.close();run.active=0;snapshot(run);message('stop','Run stopped after '+run.count+' batches');metrics()
+ clearTimeout(run.timer);state('Stopped');run.pool?.close();run.active=0;if(run.race)showComparison();snapshot(run);message('stop','Run stopped after '+run.count+' batches');metrics()
 }
 function pause(){
  if(run.state!=='Running')return;
@@ -116,12 +141,13 @@ function pause(){
 }
 function start(config){
  stopRun();
- run={...config,policy:'auto',id:Date.now(),date:new Date().toLocaleString(),rows:[],events:[],count:0,hits:0,total:0,times:{},busy:false,active:0,activeTime:0,state:'Ready'};
+ run={...config,policy:config.policy||'auto',id:Date.now(),date:new Date().toLocaleString(),rows:[],events:[],count:0,hits:0,total:0,times:{},busy:false,active:0,activeTime:0,state:'Ready'};
  if(config.engine==='Browser')run.pool=new BrowserPool(config.n,config.input);
- let b=$('budget'),python=config.engine!=='Browser';b.min=python?50:5;b.max=python?8000:250;b.step=python?50:5;b.value=python?config.engine==='Spark'?1500:500:35;
+ let b=$('budget'),python=config.engine!=='Browser';b.min=python?50:5;b.max=python?8000:250;b.step=python?50:5;b.value=config.target??(python?config.engine==='Spark'?1500:500:35);
  $('minTime').textContent=b.min+' ms';$('maxTime').textContent=b.max+' ms';
  $('subtitle').innerHTML=[label(run.job),run.input?'Imported graph':'Generated graph',num(run.n)+' edges',run.limit?run.limit+' batches':'Manual stop'].join('<span>/</span>');
  $('engineTag').textContent=config.engine==='Browser'?'Web Workers':config.engine==='Spark'?'Spark local[4]':'Python pool';
+ $('race').hidden=!run.race;showComparison();
  state('Running');metrics();message('play','Started '+label(run.job)+' on '+run.engine);
  processBatch(run)
 }
@@ -142,18 +168,18 @@ async function processBatch(r){
   if(r!==run||r.state==='Stopped')return;
   r.count++;r.total+=r.n;const ok=result.ms<=target;if(ok)r.hits++;
   r.times[slots]=r.times[slots]===undefined?result.ms:.68*r.times[slots]+.32*result.ms;
-  r.rows.push({...result,id:r.count,t:clock(),ok,target,rate:r.total*1000/Math.max(1,elapsed(r)),pct:r.hits*100/r.count,policy:r.policy});
+  r.rows.push({...result,id:r.count,t:clock(),ok,target,rate:r.total*1000/Math.max(1,elapsed(r)),pct:r.hits*100/r.count,policy:r.race?(r.count<=2?'warmup':'paired'):r.policy});
   if(r.rows.length>2000)r.rows.shift();
   r.active=0;
   if(r.state==='Running')$('phase').textContent='Batch '+r.count+' · '+(r.limit||'∞')+' total';
   message(ok?'check':'clock','#'+r.count+' · '+fmt(result.ms)+' ms · '+(ok?'On time':'Late by '+fmt(result.ms-target)+' ms'));
   if(r.count===1)message('database',result.detail);
   metrics();plan();
-  if(r.limit&&r.count>=r.limit){stopRun();return}
+  if(r.race)showComparison();if(r.limit&&r.count>=r.limit){stopRun();return}
  }catch(e){
   if(r!==run||r.state==='Stopped')return;
   stopRun();message('help','Batch failed. Check the connection or input.');toast(e.message)
- }finally{r.busy=false;clearInterval(progress)}
+  }finally{r.busy=false;clearInterval(progress);if(run===r)$('compare').disabled=!!r.race&&r.state!=='Stopped'}
  if(r.state==='Running'&&r===run)r.timer=setTimeout(()=>processBatch(r),Math.max(20,+$('cadence').value-(performance.now()-begin)))
 }
 function download(a){
@@ -251,7 +277,7 @@ $('cadence').onchange=()=>message('pulse','Batch interval set to '+$('cadence').
 $('stop').onclick=stopRun;
 $('toggle').onclick=()=>{
  if(run.state==='Running')pause();else if(run.state==='Paused'){state('Running');message('play','Resumed');processBatch(run)}
- else{let {job,n,engine,input,limit,policy}=run,target=$('budget').value;start({job,n,engine,input,limit});run.policy=policy;$('budget').value=target;plan()}
+ else{let {job,n,engine,input,limit,policy}=run,target=$('budget').value;start({job,n,engine,input,limit:run.race?120:limit,target,policy})}
 };
 $('download').onclick=()=>download(run);$('seeAll').onclick=()=>{snapshot(run);page('history')};
 $('saveRun').onclick=()=>{snapshot(run);archive();toast('Snapshot saved to this browser')};

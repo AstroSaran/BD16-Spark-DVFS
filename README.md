@@ -1,32 +1,35 @@
-# BD16 · Forecasting Spark stage durations under deadlines
+# Flux • BD16 live graph console
 
-This experiment branch extends the original [BD16 replay](https://github.com/AstroSaran/BD16-Spark-DVFS/tree/cc6c1bde60584aa2cb87109c50910c46800f940e). It uses the same power equation and dynamic program. The cloud study trains on measured reference-speed profiles. Every energy, DVFS and heap result is a counterfactual estimate. No process sets a CPU governor, runs YARN or reads a hardware power meter.
+Open **BD16_Live.html** in Chrome or Edge. This single file runs PageRank automatically on a generated 510,504-edge graph using browser workers. No installation, network, server or credentials are required. The default stops after 120 batches. Each batch processes the same graph from scratch to compare scheduling decisions on a constant input. The input is deterministic synthetic data unless you import an edge list.
 
-## Run the demonstration
+## Try a live run
 
-The packaged download contains a ready-made **BD16_Offline.html**. Open it in a browser for a disconnected replay. The **Model evidence** tab shows optimization and held-out errors. The sealed archive also includes the local training baseline, results, raw traces, model registry and figures.
+1. In **Live console**, change the deadline and compare adaptive execution with two or four workers. Changes take effect at a batch boundary. Each micro-batch validates its output. Drag the circuit board to orbit and click any worker for its latest numbers. The animated paths illustrate data flow. The measured work times are displayed below each lane.
+2. Choose **Compare** for a short head-to-head run on the current input. Two warm-ups are followed by five paired tests per size, alternating which pool goes first. The live report excludes both warm-ups and shows median service time and deadline hits. **Run again** starts a normal run.
+3. Select **Configure** to change the workload, graph size, batch limit or engine. For your own data, choose **Browser → Import CSV / TSV**. Use one directed edge per line with two non-negative numeric IDs. A header and lines starting with # are accepted. The import is limited to 40 MB, two million edges and 250,000 distinct nodes. Uploaded data is processed locally. The browser retains run summaries and outputs, including top node IDs, without saving the input edges.
+4. Pause or stop and open **History**. Export CSV for the last 2,000 batches of the current run or up to 500 rows per saved snapshot. Up to 12 histories are stored on this browser subject to its storage settings. A batch already dispatched can finish while paused. Stop discards outstanding work, though an active server call may finish before it accepts a new job.
+5. **Spark replay** provides the earlier 4,320 verified paired trials. **Models** shows the forecast study. Replay uses the trained models through the local API or the saved trajectories when disconnected. Only this view estimates energy.
 
-The Git branch includes the verified cloud model ZIP. Open the project folder with Python 3.11 or 3.12. A freshly cloned branch needs one installation step. The packaged download already has a populated `run` folder, so skip the first command in that case.
+## Choose an engine
 
-```sh
-python -S install_model.py
-python -S audit.py
-python -S serve.py --open
-```
+| Mode | How to run | Work performed |
+|---|---|---|
+| Browser | Open the HTML directly | JavaScript Web Workers partition the edges, then the browser reduces the contributions. |
+| Python | Double-click Start_BD16.cmd or run `python -S serve.py --open --port 0` | Choose Python under Configure. A local pool of up to four processes performs the work. |
+| Apache Spark | Start_Spark.cmd or `python serve.py --spark --open --port 0` | Choose Spark under Configure. A local[4] Spark session submits real two- or four-partition RDD jobs. The session starts on the first Spark request. |
 
-The server binds to [127.0.0.1](http://127.0.0.1:8616/) only. Use Ctrl+C to stop it. If the port is busy, set `--port 8617`. The standard library is enough for all three commands. On Windows the packaged version includes **Start_BD16.cmd**. A fresh install validates the supplied ZIP digest and each numeric model before registration. A pre-existing output directory is preserved. Choose `--out another_run` for a different version and pass the same option to the server.
+The supplied ZIP already has the model registry. For a fresh Git checkout, run `python -S install_model.py` once before launching the server. The Spark option needs Java 17 or 21 and PySpark 4.0.1 on the server. For a separate Python 3.11 or 3.12 environment, run `python -m venv .venv` and install `pyspark==4.0.1` with that environment's pip. Browser and Python modes need no Spark installation. Close the server with Ctrl+C.
 
-- `GET /api/model` returns the selected forecast, margin, development score and run ID.
-- `GET /api/replay?split=Full&workload=CrossBlock&stride=1&repeat=10&beta=1.5&policy=Selected` runs a new local inference and plan, then reveals the recorded time of each action. The response consists of the deadline, matched reference joules and stage vectors. See FIELDS in `serve.py`.
-- `python -S serve.py --export BD16_Offline.html` exports every evaluated trajectory into a standalone visual replay. The server recomputes a selected trajectory using the model. The offline file reads verified trajectories without a backend.
-- `python -S local_check.py` starts a temporary server for the published model and asserts a known deadline miss and equality of the gzip response with the dashboard. The browser check also exercises a disconnected page and a narrow viewport.
+## Measurement boundaries
 
-### Two useful demonstrations
+- PageRank runs three power iterations with damping 0.85 and redistributes dangling mass. In-degree checks total incoming edge counts. Cross-block counts links crossing eight contiguous ranges of internal node indices. Imported IDs are mapped in first-seen order.
+- Adaptive scheduling tries two then four partitions. It updates a separate exponentially weighted mean for each size with 32% weight on the latest batch. It picks two when the estimate plus 15% headroom fits. Otherwise it favors the faster observed size and checks the alternative after each ten batches. An immediate change in the target can affect the next decision. This online rule is distinct from the study's XGBoost forecast.
+- Throughput divides cumulative edges by elapsed running time, including pacing. The latency chart uses batch service time. Browser graph preparation is outside the timer. Python and Spark can include worker initialization or graph generation in cold batches. Network transfer, JVM launch and batch interval are excluded from server latency. Compare runs within a single engine. A four-partition job does not imply four physical machines or even four simultaneously active cores.
+- ML assist is an optional experiment. It uses the study model's predicted ratio of two-slot to four-slot service time, using the nearest archived input size and InHistogram as a proxy for InDegree. The forecast rescales the opposite pool’s observed time and blends it with this pool's observed time. Its weight is min(0.5, 2/(completed batches + 1)). It applies the study's guard and probes alternate parallelism every ten batches. This transfers a prior between engines. Treat the on-device comparison as the local evidence for deciding which setting to use.
+- The live data carries no physical power reading. The browser uses two or four actual workers, Python uses bounded processes, and Spark changes RDD partition counts. No CPU clock, power governor, or YARN resource settings are modified.
+- To run checks, use `python -S check_engine.py`, `python -S check_api.py`, `python -S audit.py` and `python -S local_check.py`. The browser suite needs Playwright and Chrome. Run `python browser_check.py` and optionally `python browser_check.py --spark`.
 
-1. Select **Two workers → PageRank → 510,504 edges**. Press Play. Inspect six stage choices, change policy and compare the single-run slack to the aggregate miss count. The racks illustrate a logical split of the slots. They do not represent separate hosts.
-2. Select **Full graph → CrossBlock → Run 10 → 1.5 → XGBoost + 30%**. The forecast for four slots was 1,404.81 ms. The held-out reference took 2,118 ms. At 80% simulated CPU speed and 2.2 ms of switching, the job used 2,519.98 ms against a 2,514 ms budget. Sizing only avoids this miss.
-
-## What the tests support
+## Study archive
 
 The table shows estimated energy savings against fixed settings and late jobs. The multiplier applies to the sum of calibrated four-slot stage medians. Each row uses the same paired trials across policies.
 
@@ -37,7 +40,7 @@ The table shows estimated energy savings against fixed settings and late jobs. T
 | Unseen jobs | 13.54%, 1/90 | 25.09%, 14/90 | 22.99%, 1/90 | 19.80%, 1/90 |
 | Full graph | 20.05%, 0/30 | 25.93%, 1/30 | 16.93%, 0/30 | 20.85%, 1/30 |
 
-With a strict 1.5× target on this full graph, the strongest no-miss result was sizing alone. At 2.0×, XGBoost saved 28.53% with 0/30 misses. Original joint control saved 28.47% with the same miss count. A small numerical difference on 30 correlated trials does not establish superiority. The cloud model remains the development-selected candidate in the app so that a test-set result cannot silently change the experiment.
+With a strict 1.5× target on this full graph, the strongest no-miss result was sizing alone. At 2.0×, XGBoost saved 28.53% with 0/30 misses. Original joint control saved 28.47% with the same miss count. A small numerical difference on 30 correlated trials does not establish superiority. The cloud model remains the development-selected candidate in Spark replay so that a test-set result cannot silently change the experiment.
 
 ## Reproduce training
 

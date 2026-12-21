@@ -10,8 +10,8 @@
 <main class="wrapper">
 <section id="live">
 <div class="heading"><div><div class="flex"><h1>Live execution</h1><span id="status" class="badge">Starting</span></div><div id="subtitle" class="sub"></div></div>
-<div class="actions"><button id="configure"><i data-icon="sliders"></i>Configure</button><button id="stop" class="icon" title="Stop run" aria-label="Stop run"><i data-icon="stop"></i></button><button id="toggle" class="primary"></button></div></div>
-<div class="stats" id="stats"></div>
+<div class="actions"><button id="compare" title="Measure both worker counts"><i data-icon="layers"></i>Compare</button><button id="configure"><i data-icon="sliders"></i>Configure</button><button id="stop" class="icon" title="Stop run" aria-label="Stop run"><i data-icon="stop"></i></button><button id="toggle" class="primary"></button></div></div>
+<article class="inner" id="race" hidden></article><div class="stats" id="stats"></div>
 <div class="layout">
 <article id="scene"><div class="panelhead"><h2><i data-icon="network"></i>Worker topology</h2><div class="flex"><span class="tag" id="engineTag"></span><button class="icon plain" id="resetView" title="Reset view" aria-label="Reset view"><i data-icon="rotate"></i></button><button class="icon plain" id="wide" title="Enlarge topology" aria-label="Enlarge topology"><i data-icon="fit"></i></button></div></div>
 <div id="viewport"><canvas id="topology" aria-label="Rotatable perspective view of four worker lanes around the scheduler"></canvas>
@@ -23,7 +23,7 @@
 <article class="scheduler"><div class="panelhead"><h2><i data-icon="cpu"></i>Scheduler</h2><button id="settings" class="plain icon" title="Run settings" aria-label="Run settings"><i data-icon="sliders"></i></button></div>
 <div class="schedContent">
 <div class="split small"><span>Parallelism</span><span id="nextSlots"></span></div>
-<div id="policy" class="seg"><button data-plan="auto" class="on"><i data-icon="spark"></i>Adaptive</button><button data-plan="2">2 workers</button><button data-plan="4">4 workers</button></div>
+<div id="policy" class="seg"><button data-plan="auto" class="on"><i data-icon="spark"></i>Adaptive</button><button data-plan="ml" title="Blend recorded model forecasts with local timing">ML assist</button><button data-plan="2">2 lanes</button><button data-plan="4">4 lanes</button></div>
 <div class="split"><label for="budget">Batch deadline</label><b class="num" id="budgetText"></b></div>
 <input type="range" min="5" max="250" step="5" id="budget" value="35" aria-label="Batch deadline in milliseconds">
 <div class="split labels"><span id="minTime"></span><span id="maxTime"></span></div>
@@ -59,10 +59,10 @@
 <label>Stop after<select id="limit"><option value="30">30 batches</option><option value="120" selected>120 batches</option><option value="600">600 batches</option><option value="0">Manual stop</option></select></label>
 <p id="engineHint"></p><p id="fileError" role="alert"></p><button id="start" class="primary" type="submit">Start run</button></form></dialog>
 <dialog id="guide"><div class="split"><h2>How to use Flux</h2><button class="icon plain" data-close="guide" aria-label="Close guide"><i data-icon="close"></i></button></div>
-<h3>Change a real decision</h3><p>Move the deadline or pin two or four workers. Adaptive first probes both sizes. It favors two when they fit with 15% headroom. Otherwise it picks the faster observed size and periodically probes the alternative.</p>
+<h3>Change a real decision</h3><p>Move the deadline or pin two or four workers. Adaptive first probes both sizes. It favors two when they fit with 15% headroom. Otherwise it picks the faster observed size and periodically probes the alternative.</p><h3>ML assist and Compare</h3><p>ML assist uses the selected study model’s two-to-four timing ratio as a prior. It rescales that ratio with your local measurements and reduces its weight with each batch. In-degree uses the histogram workload as a proxy. This is experimental, especially for custom graphs.</p><p>Compare runs two warm-ups and five paired tests with the same input. Warm-ups count toward the activity log but are excluded from the comparison. Timing includes graph processing and reduction, with partition preparation outside the browser timer.</p>
 <h3>What runs here</h3><p>The live console repeatedly computes a graph workload. Browser uses real Web Workers. The local server adds a Python process pool or PySpark in local[4] mode. Slots refer to partitions. A lane is a logical assignment, not a physical CPU core. Click a lane or rotate the topology by dragging.</p>
 <h3>Read the measurements</h3><p>Latency includes computation and reduction. Server runs use the server clock and exclude transport. The first batch can include worker warm-up. Throughput is total input edges divided by elapsed active time including pacing and transfer. Each PageRank batch contains three iterations. The animated paths illustrate batch routing.</p>
-<h3>Separate experiments</h3><p>Spark replay uses recorded timings and the trained model. Only those experiments estimate energy. The live scheduler learns from the current timings. No OS clock or memory settings change.</p></dialog>
+<h3>Separate experiments</h3><p>Spark replay uses recorded timings and the trained model. Only those experiments estimate energy. Adaptive uses current timings. ML assist also uses a forecast ratio from the Spark archive. No OS clock or memory settings change.</p></dialog>
 <div id="notice" role="status" hidden></div>
 <script>
 const D=/*PAYLOAD*/null, $=id=>document.getElementById(id);

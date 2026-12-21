@@ -43,7 +43,7 @@ function scene(){
   for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){
    chip(x+u*.205,z+v*.205,.081,.42,.021,on?accent+((u+v+i)%3===0?'d5':'79'):'#424259','#37374a','#1a1c29',accent+'64')
   }
-  let m=markers[i],offset=(x+z>0?.31:-.5)*scale;
+  let m=markers[i],offset=(x+z>0?.31:-.27)*scale;if(x+z<0)a+=Math.sign(a-w/2)*scale*1.08;
   m.style.left=Math.max(38,Math.min(w-38,a))+'px';m.style.top=Math.min(h-18,Math.max(12,b+offset))+'px';
   m.innerHTML='<span class="led '+(on?'':'idle')+'"></span>W0'+(i+1);m.style.borderColor=picked===i?'#dbd1ff':accent+'77';
  }
