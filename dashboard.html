@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD16 · Spark scheduling lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e4edf7;background:#080f19;font:14px 'Segoe UI',system-ui,sans-serif;--line:#233244;--mint:#73f5ce;--blue:#83b9ff;--orange:#ffb586;--sub:#96a9bf;--card:#101a28}main{max-width:1370px;margin:auto;padding:18px 32px 32px}header,.row,nav,.controls,.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding-bottom:17px;border-bottom:1px solid var(--line)}.logo{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:650;letter-spacing:.2px}small,.sub,p{color:var(--sub)}.tag,.k,label{font:600 11px/1.4 Consolas,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--sub)}.tag{color:var(--mint);border:1px solid #25534d;padding:6px 11px;border-radius:30px;background:#0c2628}.tag:before{content:'● ';font-size:10px}button,select{font:inherit;color:inherit;border:1px solid var(--line);background:#162436;border-radius:8px;padding:9px 14px;cursor:pointer}button:hover,select:hover{border-color:#6d94bb}button:focus-visible,select:focus-visible{outline:2px solid var(--mint)}button.on{background:#193b3c;color:var(--mint);border-color:#245651}nav{gap:4px}nav button{background:none;border:1px solid transparent;font-weight:600}.top{padding:22px 0 18px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-1.1px}h2{font-size:18px;letter-spacing:-.3px;font-weight:600}h3{font-size:15px;font-weight:600}p{line-height:1.6;margin-top:6px}.controls{gap:12px;margin-bottom:15px}label{display:flex;flex-direction:column;gap:6px;flex:1}select{font:500 14px 'Segoe UI',sans-serif;letter-spacing:0;width:100%;min-width:118px}label:first-child,label:nth-child(2){flex:1.35}label:last-child{flex:1.6}.tiles,.grid,.duo{display:grid;gap:14px;margin-bottom:14px}.tiles{grid-template-columns:repeat(4,1fr)}.grid{grid-template-columns:minmax(0,1.55fr) minmax(315px,1fr)}.duo{grid-template-columns:repeat(2,minmax(0,1fr))}article,.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:19px}.tile{padding:15px 18px}.num{font-size:28px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums;margin:5px 0}.mint{color:var(--mint)}.amber{color:var(--orange)}.scene{background:radial-gradient(ellipse at 47% 55%,#16354a,#0d1929 70%);position:relative;display:flex;flex-direction:column}.scene canvas{display:block;width:100%;min-height:262px;flex:1;cursor:grab;touch-action:none}.scene canvas:active{cursor:grabbing}.play{color:#06201d;background:var(--mint);font-weight:700;border:none;min-width:87px}.play:hover{background:#a5ffe3}.stages{display:flex;flex:1;gap:5px}.stages button{flex:1;padding:9px 2px;border-radius:6px;font:600 13px Consolas,monospace}.stages .on{background:#29605a}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:20px 0}.metrics div{padding:10px 0;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}.metrics strong{display:block;font-size:22px;font-weight:550;color:#e8f4ff;margin-top:4px}.track{height:8px;background:#23364c;border-radius:5px;overflow:hidden;margin:10px 0}.track i{height:100%;display:block;border-radius:5px;background:var(--mint);transition:width .35s}.note{font-size:13px;color:#aac1d9;line-height:1.55;padding-top:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:12px}td,th{text-align:right;padding:9px 6px;border-top:1px solid var(--line);font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--sub);font-weight:600}td:first-child,th:first-child{text-align:left}tr.chosen{background:#153135;color:var(--mint)}tr[data-policy]{cursor:pointer}tr[data-policy]:hover{background:#20334a}.scroll{overflow:auto}.chart{width:100%;height:auto;display:block;margin-top:14px}footer{font-size:12px;color:var(--sub);margin-top:18px;line-height:1.65}a{color:var(--blue)}[hidden]{display:none!important}.legend{font-size:12px;display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.muted{color:var(--sub)}
+@media(max-width:860px){main{padding:15px}.grid,.duo{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.controls label{flex:1 1 30%}.tag{font-size:10px}.tile{padding:12px}.num{font-size:23px}.scene canvas{min-height:230px}nav button{padding:7px 9px}header{justify-content:flex-start}.row{gap:8px}}@media(max-width:480px){.controls label{flex:1 1 40%}.scene canvas{min-height:200px}.grid,.tiles,.duo{gap:10px}article{padding:14px}.stages button{font-size:11px}.num{font-size:21px}.play{min-width:67px}td,th{font-size:11px}}
+</style></head><body>
+<main><header><div class="logo"><svg width="33" height="35" viewBox="0 0 34 36" fill="none" stroke="#73f5ce" stroke-width="2.1"><path d="M2 10L17 2L32 10L17 18Z M2 18L17 26L32 18 M2 26L17 34L32 26"/></svg> BD16 <span class="muted">/</span> Spark Lab</div><nav><button id="twin" class="on">Digital twin</button><button id="bench">Model evidence</button></nav><div class="tag" id="mode">Offline replay</div></header>
+<div class="top"><div><h1 id="title">Stage scheduling</h1><p id="desc">Explore how executor sizing and CPU speed affect a job’s deadline.</p></div><span class="k" id="version"></span></div>
+<section id="control" class="controls">
+<label>Evaluation set<select id="split"></select></label>
+<label>Workload<select id="job"></select></label>
+<label>Edges<select id="stride"></select></label>
+<label>Repeat<select id="rep"></select></label>
+<label>Deadline<select id="beta"><option>1.2</option><option selected>1.5</option><option>2.0</option></select></label>
+<label>Policy<select id="policy"></select></label></section>
+<section id="replay"><div class="tiles" id="tiles"></div><div class="grid">
+<article class="scene"><div class="row"><h2>Executor view</h2><span class="k">Drag to rotate · illustrative</span></div><canvas id="view" aria-label="Two virtual worker racks with active cores and frequency lights"></canvas><div class="row"><button class="play" id="play">▶ Play</button><div class="stages" id="stages"></div><span class="k" id="position"></span></div></article>
+<article><div class="row"><h2 id="stepTitle">Stage</h2><span class="k" id="fallback"></span></div><div class="metrics" id="metrics"></div><div class="row"><span>Elapsed stage budget</span><b id="used"></b></div><div class="track"><i id="progress"></i></div><p class="note" id="why"></p></article>
+</div><div class="duo">
+<article><div class="row"><h2>Policy comparison</h2><span class="k" id="sample"></span></div><p>All jobs in this set at the chosen deadline. Select a row to replay it.</p><div class="scroll" id="summary"></div></article>
+<article><div class="row"><h2>Stage timing</h2><span class="k">Reference speed · ms</span></div><p>Forecast before the safety margin and recorded time at the chosen slot count.</p><div class="legend"><span class="mint">● Forecast</span><span style="color:#83b9ff">● Recorded</span></div><div id="timings"></div></article></div>
+</section><section id="evidence" hidden><div id="studyTiles" class="tiles"></div><div class="duo"><article><h2>Hyperparameter search</h2><p>Best validation loss so far by completed trial. Lower is better.</p><div id="curves"></div></article><article><h2>Forecast error by evaluation set</h2><p>Weighted absolute percentage error. Lower is better.</p><div class="scroll" id="scores"></div></article></div><div class="duo"><article><h2>Validation and loading cost</h2><p>Four folds, each holding out one workload family. Latency covers one portable prediction.</p><div class="scroll" id="cost"></div></article><article><h2>How to read the results</h2><div id="method"></div></article></div></section>
+<footer><b>BD16 • Spark 4.0.1</b> &nbsp; Stage times come from Spark profiles. CPU speed, heap changes, energy and deadlines are simulated. The two worker processes share one machine. Planning time and driver gaps are excluded from the stage budget. No hardware power readings or live YARN controls are used.</footer>
+</main><script>
+const D=/*PAYLOAD*/null, $=id=>document.getElementById(id), fmt=(x,d=1)=>Number(x).toFixed(d), pct=(x,d=1)=>fmt(x,d)+'%',opt=(s,text)=>new Option(text,s);
+const titles={Later:'Later repeats',Workers:'Two workers',Unseen:'Unseen jobs',Full:'Full graph'};
+const policies={Fixed:'Fixed',Size:'Sizing only',Joint:'Original joint',Margin:'Median + margin',Forecast:D.spec.forecast+' forecast',Selected:D.spec.name+' + '+pct(100*D.spec.guard,0)};
+const choices=(id,pairs,v)=>{const e=$(id);e.replaceChildren(...pairs.map(([a,b])=>opt(a,b)));if(pairs.some(x=>x[0]==v))e.value=v};
+const val=id=>$(id).value;
+const tile=(name,value,sub,style='')=>'<div class="tile"><div class="k">'+name+'</div><div class="num '+style+'">'+value+'</div><small>'+sub+'</small></div>';
+const table=(heads,rows)=>'<table><thead><tr>'+heads.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+const row=(vals,attr='')=>'<tr '+attr+'>'+vals.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+$('version').textContent='Run '+D.spec.run.slice(0,8)+'  /  stage time';
+choices('split',Object.keys(D.metadata).map(s=>[s,titles[s]]),'Workers');
+choices('policy',D.policies.map(s=>[s,policies[s]]),'Selected');
+function jobs(){choices('job',[...new Set(D.metadata[val('split')].map(x=>x[0]))].map(j=>[j,j]),'PageRank');strides()}
+function strides(){choices('stride',D.metadata[val('split')].filter(x=>x[0]==val('job')).map(x=>[x[1],Math.ceil(5105039/x[1]).toLocaleString('en-US')]),10);reps()}
+function reps(){const a=D.metadata[val('split')].find(x=>x[0]==val('job')&&x[1]==val('stride'));choices('rep',a[2].map(x=>[x,'Run '+x]),val('rep'));refresh()}
+let steps=[],idx=0,timer=null,deadline=0,iteration=0;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function setStage(i){
+ idx=i;let t=steps[i];
+ $('stages').innerHTML=steps.map((s,k)=>'<button aria-label="Stage '+(k+1)+'" class="'+(i==k?'on':'')+'">'+(k+1)+'</button>').join('');
+ [...$('stages').children].forEach((b,k)=>b.onclick=()=>{stop();setStage(k)});
+ $('position').textContent='Stage '+(i+1)+' / '+steps.length;
+ $('stepTitle').textContent=val('job')+' · '+(i+1);
+ $('fallback').textContent=t.fallback?'Fastest fallback':val('policy')=='Fixed'?'Fixed setting':'Within forecast';
+ $('metrics').innerHTML=[['Virtual cores',t.slots+' of 4'],['Heap',t.heap_mib+' MiB'],['Relative CPU speed',pct(t.f*100,0)],['Modeled stage energy',fmt(t.stage_j,2)+' J'],['Stage + switch',fmt(t.stage_ms+t.change_ms)+' ms'],['Remaining time',fmt(t.slack_ms)+' ms']].map(x=>'<div>'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
+ $('used').textContent=fmt(t.elapsed_ms)+' / '+fmt(deadline)+' ms';
+ $('progress').style.width=Math.min(100,t.elapsed_ms/deadline*100)+'%';$('progress').style.background=t.slack_ms<0?'var(--orange)':'var(--mint)';
+ $('why').textContent=(t.fallback?'No remaining plan fit the reserved budget. The planner took its fastest path. ':val('policy')=='Fixed'?'The reference keeps its original setting. ':'The planner used the lowest estimated energy among feasible paths. ')+'The switch added '+fmt(t.change_ms)+' ms. The calibrated CPU fraction was '+pct(t.cpu*100)+'.';
+ const max=Math.max(...steps.flatMap(x=>[x.predicted_ms,x.observed_ms]));
+ $('timings').innerHTML=steps.map((x,j)=>'<div style="display:grid;grid-template-columns:31px 1fr 63px;align-items:center;gap:8px;margin:11px 0"><b class="'+(i==j?'mint':'muted')+'">S'+(j+1)+'</b><div>'+[x.predicted_ms,x.observed_ms].map((v,k)=>'<div style="width:'+v/max*100+'%;height:8px;border-radius:2px;margin:3px 0;background:'+(k?'var(--blue)':'var(--mint)')+'"></div>').join('')+'</div><div style="font:11px Consolas;text-align:right">'+fmt(x.predicted_ms)+'<br>'+fmt(x.observed_ms)+'</div></div>').join('');
+}
+$('play').onclick=()=>{if(timer)return stop();if(idx===steps.length-1)setStage(0);$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{if(idx===steps.length-1)return stop();setStage(idx+1)},1700)};
+async function refresh(){
+ stop();let here=++iteration,k=[val('split'),val('job'),val('stride'),val('rep'),val('beta'),val('policy')],r=D.trials[k.join('|')];
+ if(location.protocol=='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){
+  try{let q=new URLSearchParams(Object.fromEntries(['split','workload','stride','repeat','beta','policy'].map((n,i)=>[n,k[i]])));let res=await fetch('/api/replay?'+q);if(!res.ok)throw Error();let live=await res.json();if(here!==iteration)return;r=live;$('mode').textContent='Local inference'}catch{$('mode').textContent='Offline replay'}
+ }
+ if(here!==iteration)return;
+ deadline=r[0];steps=r[2].map(a=>Object.fromEntries(a.map((v,i)=>[D.fields[i],v])));
+ let last=steps.at(-1),energy=steps.reduce((a,s)=>a+s.stage_j,0),saving=100*(1-energy/r[1]);
+ $('tiles').innerHTML=tile('Modeled energy',fmt(energy,2)+' J','Fixed reference · '+fmt(r[1],2)+' J')+tile('Energy saved',pct(saving),'This trial vs fixed',saving>=0?'mint':'amber')+tile('Job duration',fmt(last.elapsed_ms)+' ms',val('beta')+'× budget · '+fmt(deadline)+' ms')+tile('Deadline slack',fmt(last.slack_ms)+' ms',last.slack_ms<0?'Deadline missed':'Within deadline',last.slack_ms<0?'amber':'mint');
+ let subset=D.summary.filter(x=>x.split==k[0]&&x.beta==k[4]);$('sample').textContent=subset[0].n+' jobs / policy';
+ $('summary').innerHTML=table(['Policy','Mean J','Saving','Late'],subset.map(x=>row([policies[x.policy],fmt(x.mean_j,2),pct(x.saving_pct),x.misses+'/'+x.n],'data-policy="'+x.policy+'" class="'+(x.policy==k[5]?'chosen':'')+'"')));
+ document.querySelectorAll('[data-policy]').forEach(el=>el.onclick=()=>{$('policy').value=el.dataset.policy;refresh()});setStage(0)
+}
+$('split').onchange=jobs;$('job').onchange=strides;$('stride').onchange=reps;['rep','beta','policy'].forEach(id=>$(id).onchange=refresh);
+function tab(show){
+ stop();$('replay').hidden=$('control').hidden=show;$('evidence').hidden=!show;
+ $('bench').classList.toggle('on',show);$('twin').classList.toggle('on',!show);
+ $('title').textContent=show?'Model evidence':'Stage scheduling';$('desc').textContent=show?'Compare tuning, generalization and local inference costs.':'Explore how executor sizing and CPU speed affect a job’s deadline.';
+}
+$('twin').onclick=()=>tab(false);$('bench').onclick=()=>tab(true);
+function study(){
+ const model=D.spec.name,sets=Object.keys(D.metadata);
+ $('studyTiles').innerHTML=tile('Search trials',D.train.trials,D.train.versions.optuna?'Optuna TPE':'Seeded random')+tile('Training profiles',D.train.rows/5,'5 repeats per profile')+tile('Forecast winner',D.spec.forecast,'By validation loss')+tile('Selected policy',model,'Time margin · '+pct(D.spec.guard*100,0),'mint');
+ const highlight=m=>m==model?'class="chosen"':'';
+ $('scores').innerHTML=table(['Model',...sets],D.cv.map(x=>row([x.model,...sets.map(s=>pct(D.scores.find(y=>y.split==s&&y.model==x.model).wape_pct,2))],highlight(x.model))));
+ $('cost').innerHTML=table(['Model','WAPE','MAE · ms','μs / stage'],D.cv.map(x=>row([x.model,pct(x.wape_pct,2),fmt(x.mae_ms,2),fmt(D.cost.find(y=>y.model==x.model).portable_us_per_stage,2)],highlight(x.model))));
+ const colors=['#73f5ce','#ffb586','#81b9ff','#deaeff','#f485a3','#e8e983'],series=[...new Set(D.search.map(x=>x.model))];
+ const vv=series.map(m=>{let v=Infinity;return D.search.filter(x=>x.model==m).map(x=>v=Math.min(+x.loss,v))}),lo=Math.min(...vv.flat())-.002,hi=Math.max(...vv.flat())+.002;
+ let svg='<svg class="chart" viewBox="0 0 520 220" font-size="11" fill="#a5bad2" role="img" aria-label="Best validation loss by trial">';
+ for(let i=0;i<5;i++){let y=12+i*43;svg+='<path stroke="#2a3c50" d="M52 '+y+'h454"/><text x="4" y="'+(y+4)+'">'+fmt(hi-(hi-lo)*i/4,3)+'</text>'}
+ vv.forEach((vs,j)=>{let points=vs.map((x,i)=>(52+452*i/Math.max(1,vs.length-1))+','+(12+(hi-x)*172/(hi-lo))).join(' ');svg+='<polyline stroke="'+colors[j]+'" stroke-width="2.2" fill="none" points="'+points+'"/>'});
+ $('curves').innerHTML=svg+'<text x="50" y="207">1</text><text x="260" y="207" text-anchor="middle">Trial number</text><text x="505" y="207" text-anchor="end">'+vv[0].length+'</text></svg><div class="legend">'+series.map((m,j)=>'<span style="color:'+colors[j]+'">● '+m+'</span>').join('')+'</div>';
+ $('method').innerHTML='<p>Three calibration runs provide the features for each stage. Models learn a correction to the median reference time. Repeats 4–8 supply training labels. Repeats 9–13 are held back for the later test.</p><p>Workers repeats the original four jobs using separate executors on one cloud VM. Unseen includes three new jobs with their own calibration. Full uses all 5,105,039 edges when available. Every job uses the same graph source.</p><p>Model selection balances estimated energy, a penalty for missed deadlines, validation loss and inference cost. The winner on development data can lose on held-out data. Compare it with the simpler median policy using its own tuned margin.</p><p>WAPE divides total absolute error by total observed time. Validation scores were used for tuning. Only the evaluation sets test the frozen decision.</p>';
+}
+const canvas=$('view'),ctx=canvas.getContext('2d');let yaw=.47,pitch=.36,drag=null;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY,yaw,pitch];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){yaw=Math.max(-1.1,Math.min(1.1,drag[2]+(e.clientX-drag[0])*.008));pitch=Math.max(.12,Math.min(.68,drag[3]+(e.clientY-drag[1])*.006))}};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+let prev=0;
+function draw(ts){
+ requestAnimationFrame(draw);if(!steps.length||$('replay').hidden||ts-prev<35)return;prev=ts;
+ let w=canvas.clientWidth,h=canvas.clientHeight,ratio=Math.min(2,devicePixelRatio||1);
+ if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+ const s=steps[idx],zoom=Math.min(w/8.1,h/5.55),angle=yaw,c=Math.cos(angle),d=Math.sin(angle),u=Math.cos(pitch),v=Math.sin(pitch);
+ function proj(x,y,z){let a=x*c-z*d,b=x*d+z*c,t=16/(16+b*u-(y-1.48)*v);return [w/2+zoom*t*a,h*.51-zoom*t*((y-1.48)*u+b*v)]}
+ function poly(vertices,fill,stroke,line=1){
+  ctx.beginPath();vertices.forEach((q,i)=>{let [x,y]=proj(...q);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});
+  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}
+ }
+ function box(x,y,z,a,b,l,front,side,top,edge='#416078'){
+  let L=x-a/2,R=x+a/2,B=z+l/2,F=z-l/2,T=y+b,X=d>0?L:R;
+  poly([[X,y,F],[X,y,B],[X,T,B],[X,T,F]],side,edge,.7);
+  poly([[L,y,F],[R,y,F],[R,T,F],[L,T,F]],front,edge,.7);
+  poly([[L,T,F],[R,T,F],[R,T,B],[L,T,B]],top,edge,.7)
+ }
+ for(let i=-11;i<=11;i++){
+  poly([[i*.65,0,-6],[i*.65,0,6]],null,'#264052',.7);poly([[-7,0,i*.65],[7,0,i*.65]],null,'#264052',.7)
+ }
+ const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0:ts/1000;
+ for(let sign of [-1,1]){
+  poly([[0,.04,-1.48],[sign*1.56,.04,-1.48],[sign*1.56,.04,-.5]],null,'#448f99',1.5);
+  for(let i=0;i<4;i++){let t=(motion*s.f*.7+i/4)%1;ctx.fillStyle='#99ffe8';let [a,b]=proj(sign*1.56*Math.min(1,t*1.6),.055,-1.48+Math.max(0,t*2.6-1.6));ctx.fillRect(a-1.6,b-1.6,3.2,3.2)}
+ }
+ for(let sign of (d>0?[1,-1]:[-1,1])){
+  let x=sign*1.56;
+  box(x,0,0,2.06,.13,1.69,'#20384b','#122532','#335468','#50738b');
+  box(x,.13,0,1.82,2.78,1.39,'#0d1c29','#152c41','#38516a','#52708c');
+  for(let t=0;t<9;t++){
+    let xx=x+(d>0?-.912:.912),z=-.51+t*.126;
+    poly([[xx,.35,z],[xx,2.74,z]],null,'#28455d',1)
+  }
+  for(let k=0;k<2;k++){
+    let y=.37+k*1.15,active=k<s.slots/2,color=active?'#73f5ce':'#43586a';
+    box(x,y,-.732,1.57,1,.14,'#152b3e','#1e384a','#455f75','#435e73');
+    box(x,y+.1,-.817,1.34,.72,.04,'#0b1724','#0d1a24','#20374a','#293f54');
+    for(let j=0;j<10;j++){
+      let lit=active&&j<Math.round(s.f*10);
+      let xx=x-.54+j*.12;
+      poly([[xx,y+.25,-.842],[xx,y+.635,-.842]],null,lit?(j%3?'#4ccebb':'#92f7d5'):'#22384a',Math.max(1.1,zoom*.063))
+    }
+    ctx.shadowBlur=active?9:0;ctx.shadowColor=color;poly([[x-.57,y+.913,-.816],[x-.13,y+.913,-.816]],null,color,2.3);ctx.shadowBlur=0
+  }
+  let [a,b]=proj(x,3.2,0);ctx.fillStyle='#cee7f9';ctx.font='600 11px Consolas,monospace';ctx.textAlign='center';ctx.fillText(sign==1?'WORKER 02':'WORKER 01',a,b)
+ }
+ box(0,.02,-1.45,.63,.15,.47,'#244653','#224453','#489f95','#8eeed9')
+}
+study();jobs();requestAnimationFrame(draw);
+</script></body></html>

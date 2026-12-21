@@ -1,0 +1,45 @@
+name: Verify cloud model import and offline replay
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['.github/workflows/check-replay.yml','engine.py','dashboard.html','serve.py','browser_check.py','full-results/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test a clean installation with only the standard library
+        run: |
+          python -S install_model.py
+          python -S audit.py
+          python -m unittest -v
+      - name: Replay in a disconnected browser and through the API
+        run: |
+          python -m pip install playwright
+          python browser_check.py
+      - name: Measure learning curves using all development family subsets
+        run: |
+          python -m pip install -r requirements-cloud.txt
+          python learning.py
+          echo 'BEGIN LEARNING'
+          cat run/learning.csv
+          echo 'END LEARNING'
+          sha256sum run/learning.csv
+          python plots.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-replay
+          path: run/
+          retention-days: 2
