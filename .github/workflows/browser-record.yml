@@ -1,0 +1,43 @@
+name: Verify and record the browser benchmark
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['record_benchmark.py','.github/workflows/browser-record.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -S install_model.py
+          python -S serve.py --export run/BD16_Offline.html
+          python -m pip install -q playwright Pillow imageio-ffmpeg
+      - run: python -u record_benchmark.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-benchmark
+          path: |
+            run/Flux.mp4
+            run/console.jpg
+            run/replay.jpg
+          retention-days: 5
+      - name: Export the three public test outputs for verification
+        run: |
+          python - <<'PY'
+          import base64, hashlib, pathlib
+          for tag in ['console.jpg','replay.jpg','Flux.mp4']:
+              data=pathlib.Path('run',tag).read_bytes()
+              assert len(data)<6000000
+              print('VERIFY',tag,len(data),hashlib.sha256(data).hexdigest())
+              for n in range(0,len(data),3000):
+                  print('FRAME',tag,n,base64.b64encode(data[n:n+3000]).decode())
+          PY
