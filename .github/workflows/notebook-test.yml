@@ -1,0 +1,54 @@
+name: Exercise both notebook pipelines and checkpoint recovery
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['BD16_*.ipynb','.github/workflows/notebook-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  notebooks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install nbclient ipykernel nbformat
+      - name: Execute notebooks in a fresh Jupyter kernel, restoring the interrupted study
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import nbformat, json, csv, hashlib, zipfile
+          from nbclient import NotebookClient
+          for platform in ['Colab','Kaggle']:
+              path=Path('BD16_'+platform+'.ipynb')
+              book=nbformat.read(path,as_version=4)
+              nbformat.validate(book)
+              if platform=='Colab':
+                  book.cells[1].source=book.cells[1].source.replace('TRIALS = 20','TRIALS = 7')
+              NotebookClient(book,timeout=550,kernel_name='python3').execute()
+              print(platform, 'all cells executed',flush=True)
+              for cell in book.cells:
+                  for out in cell.get('outputs',[]):
+                      if out.output_type=='stream' and 'original planner matches' in out.text:
+                          print(out.text[:350])
+              folder=Path('BD16-study')
+              assert (folder/'BD16_Offline.html').stat().st_size>1000000
+              if platform=='Colab':
+                  prior=list(csv.DictReader((folder/'search.csv').open()))
+                  assert len(prior)==42
+          trials=list(csv.DictReader((folder/'search.csv').open()))
+          assert len(trials)==120 and all(t in trials for t in prior)
+          with zipfile.ZipFile('BD16_Cloud_Models.zip') as z:
+              ref=json.loads(z.read('params.json'))
+              assert ref==json.loads((folder/'params.json').read_text())
+              print('Resumed 42 to 120 trials and reproduced best parameters')
+          PY
+      - name: Test round-trip import of the notebook model ZIP
+        run: |
+          python -S install_model.py --zip BD16_Models.zip --out imported --sha "$(sha256sum BD16_Models.zip | cut -d' ' -f1)"
+          python -S audit.py imported

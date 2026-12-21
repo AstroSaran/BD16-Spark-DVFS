@@ -1,0 +1,42 @@
+name: Verify live console, local inference and Spark
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['.github/workflows/check-replay.yml','console/**','engine.py','dashboard.html','serve.py','browser_check.py','full-results/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Load the portable study and verify offline scheduling
+        run: |
+          python -S install_model.py
+          python -S audit.py
+          python -m unittest -v
+          python -S local_check.py
+      - name: Run Chromium offline and through the Python backend
+        run: |
+          python -m pip install -q playwright
+          python -u browser_check.py
+      - name: Launch Spark jobs through the browser
+        run: |
+          python -m pip install -q pyspark==4.0.1
+          python -u browser_check.py --spark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-console
+          path: run/BD16_Offline.html
+          retention-days: 2
