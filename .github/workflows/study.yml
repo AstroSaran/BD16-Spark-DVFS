@@ -1,0 +1,50 @@
+name: Validate portable BD16 forecasts
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['study.py','portable.py','requirements-cloud.txt','.github/workflows/study.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python verify.py && python -m unittest -v
+      - run: pip install -r requirements-cloud.txt
+      - name: Test model selection and cross-platform export
+        run: |
+          /usr/bin/time -v -o usage.txt python -u study.py --out run --trials 20
+          cp usage.txt run/
+          cat run/comparison.csv run/overhead.csv usage.txt
+          python - <<'PY'
+          import base64, hashlib, io, zipfile
+          from pathlib import Path
+          stream=io.BytesIO()
+          with zipfile.ZipFile(stream,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+              for f in sorted(Path('run').rglob('*')):
+                  if f.is_file() and f.suffix in ('.csv','.json','.jsonl','.txt'):
+                      z.write(f,f.relative_to('run'))
+          raw=stream.getvalue()
+          print('BD16DIGEST',hashlib.sha256(raw).hexdigest())
+          for i in range(0,len(raw),3000):
+              print('BD16DATA',i,base64.b64encode(raw[i:i+3000]).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bd16-training
+          path: run/
+          retention-days: 2
