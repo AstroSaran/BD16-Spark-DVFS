@@ -1,0 +1,7 @@
+data/
+build/
+*.jar
+__pycache__/
+*.class
+*.docx
+*.pdf
