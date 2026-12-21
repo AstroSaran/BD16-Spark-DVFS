@@ -13,7 +13,13 @@ try:
             if link.startswith('api/replay'):
                 assert abs(json.loads(raw)[2][0][6]+5.978652)<1e-4
             if link=='':
-                assert gzip.decompress(raw)==Path('run/BD16_Offline.html').read_bytes()
+                def payload(b):
+                    return json.loads(b.split(b'const D=',1)[1].split(b', $=id=>',1)[0])
+                online=payload(gzip.decompress(raw))
+                offline=payload(Path('run/BD16_Offline.html').read_bytes())
+                assert not online['trials'] and len(offline['trials'])==4320
+                for k in ['spec','summary','scores','metadata','cost']:
+                    assert online[k]==offline[k]
     print('Model, inference and compressed dashboard verified.')
 finally:
     server.terminate()

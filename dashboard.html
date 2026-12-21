@@ -57,9 +57,11 @@ $('play').onclick=()=>{if(timer)return stop();if(idx===steps.length-1)setStage(0
 async function refresh(){
  stop();let here=++iteration,k=[val('split'),val('job'),val('stride'),val('rep'),val('beta'),val('policy')],r=D.trials[k.join('|')];
  if(location.protocol=='http:'&&['localhost','127.0.0.1'].includes(location.hostname)){
-  try{let q=new URLSearchParams(Object.fromEntries(['split','workload','stride','repeat','beta','policy'].map((n,i)=>[n,k[i]])));let res=await fetch('/api/replay?'+q);if(!res.ok)throw Error();let live=await res.json();if(here!==iteration)return;r=live;$('mode').textContent='Local inference'}catch{$('mode').textContent='Offline replay'}
+  try{let q=new URLSearchParams(Object.fromEntries(['split','workload','stride','repeat','beta','policy'].map((n,i)=>[n,k[i]])));let res=await fetch('/api/replay?'+q);if(!res.ok)throw Error();let live=await res.json();if(here!==iteration)return;r=live;$('mode').textContent='Local inference'}catch{if(here!==iteration)return;$('mode').textContent='Offline replay'}
  }
  if(here!==iteration)return;
+ if(!r){$('replay').hidden=true;$('mode').textContent='No API response';$('desc').textContent='Restart the local server or open BD16_Offline.html for the complete replay.';return}
+ $('replay').hidden=$('twin').classList.contains('on')===false;
  deadline=r[0];steps=r[2].map(a=>Object.fromEntries(a.map((v,i)=>[D.fields[i],v])));
  let last=steps.at(-1),energy=steps.reduce((a,s)=>a+s.stage_j,0),saving=100*(1-energy/r[1]);
  $('tiles').innerHTML=tile('Modeled energy',fmt(energy,2)+' J','Fixed reference · '+fmt(r[1],2)+' J')+tile('Energy saved',pct(saving),'This trial vs fixed',saving>=0?'mint':'amber')+tile('Job duration',fmt(last.elapsed_ms)+' ms',val('beta')+'× budget · '+fmt(deadline)+' ms')+tile('Deadline slack',fmt(last.slack_ms)+' ms',last.slack_ms<0?'Deadline missed':'Within deadline',last.slack_ms<0?'amber':'mint');

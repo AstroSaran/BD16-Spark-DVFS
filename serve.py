@@ -26,7 +26,7 @@ class Lab:
         result,steps=simulate(x,repeat,beta,mode,guard)
         fixed,_=simulate(x,repeat,beta,'Fixed')
         return [result['deadline_ms'],fixed['joules'],[[s[k] for k in FIELDS] for s in steps]]
-    def export(self,path):
+    def export(self,path,live=False):
         ev=self.folder/'evaluation'
         items={}
         def key(r):
@@ -43,6 +43,12 @@ class Lab:
         text=(ROOT/'dashboard.html').read_text(encoding='utf-8')
         data=json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
         path.write_text(text.replace('/*PAYLOAD*/null',data),encoding='utf-8')
+        if live:
+            # Keep the standalone file complete. The API serves just the selected trajectory.
+            payload['trials']={}
+            payload['search']=[{'model':p['model'],'loss':p['loss']} for p in payload['search']]
+            compact=json.dumps(payload,separators=(',',':'),allow_nan=False).replace('<','\\u003c')
+            return text.replace('/*PAYLOAD*/null',compact).encode('utf-8')
         return path.read_bytes()
 
 def main():
@@ -57,7 +63,7 @@ def main():
     p.add_argument('--open',action='store_true')
     a=p.parse_args()
     lab=Lab(a.out,a.archive,a.worker if a.worker.is_dir() else None,a.transfer if a.transfer.is_dir() else None,a.scale if a.scale.is_dir() else None)
-    html=lab.export(a.export or a.out/'BD16_Offline.html')
+    html=lab.export(a.export or a.out/'BD16_Offline.html',live=not a.export)
     if a.export:
         print('Exported',a.export,len(html),'bytes')
         return
@@ -75,7 +81,8 @@ def main():
             self.send_header('Cache-Control','no-store')
             self.send_header('X-Content-Type-Options','nosniff')
             self.end_headers()
-            self.wfile.write(data)
+            for i in range(0,len(data),8192):
+                self.wfile.write(data[i:i+8192])
         def do_GET(self):
             url=urlparse(self.path)
             if url.path=='/': return self.reply(html,'text/html')
