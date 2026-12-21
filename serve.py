@@ -1,5 +1,5 @@
 """Run python -S serve.py for local inference, or --export to build a disconnected replay."""
-import argparse, csv, json, itertools, math, os, time, webbrowser
+import argparse, gzip, json, webbrowser
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
@@ -61,9 +61,15 @@ def main():
     if a.export:
         print('Exported',a.export,len(html),'bytes')
         return
+    compressed=gzip.compress(html,compresslevel=5,mtime=0)
     class Handler(BaseHTTPRequestHandler):
         def reply(self,data,typ='application/json',status=200):
             self.send_response(status)
+            if typ=='text/html':
+                self.send_header('Vary','Accept-Encoding')
+                if 'gzip' in [token.strip().lower() for token in self.headers.get('Accept-Encoding','').split(',')]:
+                    data=compressed
+                    self.send_header('Content-Encoding','gzip')
             self.send_header('Content-Type',typ+'; charset=utf-8')
             self.send_header('Content-Length',str(len(data)))
             self.send_header('Cache-Control','no-store')
