@@ -1,0 +1,19 @@
+{
+  "url": "https://snap.stanford.edu/data/web-Google.txt.gz",
+  "sha256": "bcac0af0471d749f4a8c010bca92b61cf2868a0570741de06892fc062f265ea6",
+  "valid_edges": 5105039,
+  "samples": {
+    "50": {
+      "edges": 102101,
+      "nodes": 160375,
+      "max_degree": 127,
+      "size_bytes": 1405411
+    },
+    "10": {
+      "edges": 510504,
+      "nodes": 490836,
+      "max_degree": 653,
+      "size_bytes": 7027695
+    }
+  }
+}

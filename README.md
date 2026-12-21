@@ -2,18 +2,31 @@
 
 This prototype schedules Spark stages **offline**. It uses measured Spark local-mode profiles and a counterfactual power and frequency model. It does not change a governor, submit YARN containers or access RAPL counters. Do not interpret estimated joules as server measurements.
 
+## Results from the [hosted benchmark](https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/50738149810)
+
+Four RDD jobs × two graph samples × ten test repetitions yield 80 paired replays per policy and deadline. Each value below is an estimate from the stage model. The fixed reference averaged 15.41 J and 425.18 ms on the same traces.
+
+| Deadline multiplier | Joint mean energy | Joint mean time | Saving vs fixed | Joint misses | Fixed misses |
+|---|---:|---:|---:|---:|---:|
+| 1.2 | 13.10 J | 500.22 ms | 15.03% | 19/80 | 6/80 |
+| 1.5 | 11.73 J | 602.05 ms | 23.92% | 10/80 | 0/80 |
+| 2.0 | 10.99 J | 664.71 ms | 28.68% | 0/80 | 0/80 |
+
+The joint policy met every tested deadline only at 2.0×. At 1.5× the sizing-only alternative saved 23.35% with zero misses. The 1.2× case shows why slack needs better uncertainty estimates. See [all seven policies](results/summary.csv), [breakdowns](results/by_job.csv), [stage decisions](results/decisions.csv) and [assumption sensitivity](results/sensitivity.csv). These values are not measurements of CPU energy.
+
 ## Reproduce
 
 Use Python 3.12, OpenJDK 21 and Linux. Only the measurement step requires Spark. The scheduler and its tests use the standard library.
 
 ```bash
 python -m unittest -v
+python verify.py  # check archived metrics before generating new profiles
 python -m pip install pyspark==4.0.1
 python prepare.py
 bash benchmark.sh
 ```
 
-Use `python replay.py` to repeat the policy comparison from the saved stage CSVs. Run `python prepare.py /path/to/web-Google.txt.gz` if you already have the archive. The script verifies its SHA-256 and record count. A full profile refresh replaces the CSVs. Keep a separate checkout if you want to preserve the original timings.
+Use `python replay.py` to repeat the policy comparison from the saved stage CSVs. Run `python prepare.py /path/to/web-Google.txt.gz` if you already have the archive. The script verifies its SHA-256 and record count. A full profile refresh replaces the CSVs. The checksum manifest applies only to the published run. The optional exact signed-rank calculation in verify.py is descriptive because the eight cases share nested input samples and a single machine. Keep a separate checkout if you want to preserve the original timings.
 
 ## Data and workloads
 
