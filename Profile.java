@@ -166,13 +166,13 @@ public class Profile {
     public static void main(String[] args) throws Exception {
         int slots=Integer.parseInt(args[0]), repeats=args.length>1?Integer.parseInt(args[1]):13;
         if(slots!=2 && slots!=4) throw new IllegalArgumentException("Specify 2 or 4");
-        SparkConf conf=new SparkConf().setAppName("BD16").setMaster("local["+slots+"]")
+        SparkConf conf=new SparkConf().setAppName("BD16").setIfMissing("spark.master","local["+slots+"]")
             .set("spark.ui.enabled","false").set("spark.driver.host","127.0.0.1")
             .set("spark.driver.bindAddress","127.0.0.1").set("spark.default.parallelism","8")
             .set("spark.locality.wait","0s").set("spark.shuffle.io.preferDirectBufs","false")
             .set("spark.driver.maxResultSize","384m");
         try(JavaSparkContext sc=new JavaSparkContext(conf);
-            PrintWriter out=new PrintWriter("results/spark"+slots+".csv")){
+            PrintWriter out=new PrintWriter(System.getenv().getOrDefault("BD16_RESULT_DIR","results")+"/spark"+slots+".csv")){
             sc.setLogLevel("ERROR");
             Tracker tracker=new Tracker();
             sc.sc().addSparkListener(tracker);

@@ -1,0 +1,36 @@
+name: BD16 two-worker Spark validation
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['.github/workflows/worker-test.yml', 'worker-test.sh', 'Profile.java']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python verify.py && python -m unittest -v
+      - name: Benchmark the scheduler on two Spark workers
+        run: |
+          python -m pip install pyspark==4.0.1
+          mkdir -p data
+          curl --fail --retry 3 --max-time 180 -o data/web-Google.txt.gz https://snap.stanford.edu/data/web-Google.txt.gz
+          bash worker-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: worker-traces
+          retention-days: 2
+          path: worker-results/
+          if-no-files-found: error
