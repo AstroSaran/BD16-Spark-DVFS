@@ -7,10 +7,11 @@ mkdir -p build worker-results
 python prepare.py
 if [[ "${BD16_TRANSFER:-0}" == 1 ]]; then
   python - <<'PY'
-import gzip
-with gzip.open("data/web-Google.txt.gz","rt") as src, open("data/5.tsv","w") as dst:
+import gzip, os
+stride=1 if os.getenv('BD16_FULL')=='1' else 5
+with gzip.open("data/web-Google.txt.gz","rt") as src, open(f"data/{stride}.tsv","w") as dst:
     for i,line in enumerate(x for x in src if x.strip() and not x.startswith("#")):
-        if i%5==0:
+        if i%stride==0:
             a,b=map(int,line.split())
             print(a,b,sep="\t",file=dst)
 assert i+1==5105039

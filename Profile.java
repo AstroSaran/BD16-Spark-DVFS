@@ -204,7 +204,7 @@ public class Profile {
             Tracker tracker=new Tracker();
             sc.sc().addSparkListener(tracker);
             out.println("workload,stride,slots,repeat,stage,spark_id,stage_ms,tasks,executor_ms,cpu_ns,gc_ms,read_bytes,write_bytes,peak_bytes,spill_bytes,wall_ms,check");
-            for(int stride: (TRANSFER ? new int[]{50,10,5} : new int[]{50,10})){
+            for(int stride: (TRANSFER ? ("1".equals(System.getenv("BD16_FULL")) ? new int[]{1} : new int[]{50,10,5}) : new int[]{50,10})){
                 Input input=new Input(stride);
                 for(int i=0;i<=repeats;i++){
                     for(int j=0;j<JOBS.length;j++){
