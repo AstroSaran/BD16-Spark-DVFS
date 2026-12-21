@@ -1,9 +1,10 @@
-"""Test local HTTP with actual workers. No external requests."""
-import urllib.request as web,urllib.error,subprocess,sys,json,gzip
+"""Exercise the real local HTTP server with bounded processes and clean shutdown."""
+import urllib.request as web, urllib.error, sys, json, gzip, threading, queue
 from pathlib import Path
-p=subprocess.Popen([sys.executable,'-u','-S','serve.py','--port','0'],stdout=subprocess.PIPE,text=True)
-try:
-    url=p.stdout.readline().strip()
+from unittest.mock import patch
+import serve
+
+def check(url,record):
     client=web.build_opener(web.ProxyHandler({}))
     raw=client.open(web.Request(url,headers={'Accept-Encoding':'gzip'}),timeout=15).read()
     payload=json.loads(gzip.decompress(raw).split(b'const D=',1)[1].split(b', $=id=>',1)[0])
@@ -24,8 +25,24 @@ try:
         try:send('PageRank',102101,slots,secret)
         except urllib.error.HTTPError as e:assert e.code==code
         else:raise AssertionError('Invalid request accepted')
-    if '--record' in sys.argv:
+    if record:
         (Path('run')/'live_windows.json').write_text(json.dumps(log,indent=2))
-finally:
-    p.terminate()
-    p.wait(10)
+
+if __name__=='__main__':
+    record='--record' in sys.argv
+    active=queue.Queue()
+    class InspectableServer(serve.ThreadingHTTPServer):
+        def serve_forever(self):
+            active.put(self)
+            super().serve_forever()
+    with patch.object(serve,'ThreadingHTTPServer',InspectableServer), patch.object(sys,'argv',['serve.py','--port','0']):
+        service=threading.Thread(target=serve.main,daemon=True)
+        service.start()
+        server=active.get(timeout=30)
+        try:
+            check('http://127.0.0.1:'+str(server.server_port)+'/',record)
+        finally:
+            server.shutdown()
+            service.join(timeout=30)
+            assert not service.is_alive()
+    print('PASS stopped HTTP listener and joined worker pool.')
