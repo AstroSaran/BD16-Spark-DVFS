@@ -153,6 +153,9 @@ def main():
         url='http://127.0.0.1:'+str(server.server_port)+'/'
         print(url,flush=True)
         if a.open:webbrowser.open(url)
+        import signal,threading
+        if threading.current_thread() is threading.main_thread() and sys.platform!='win32':
+            signal.signal(signal.SIGTERM,signal.default_int_handler)
         try:server.serve_forever()
         except KeyboardInterrupt:pass
         finally:live.close()

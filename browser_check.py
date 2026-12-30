@@ -77,6 +77,7 @@ try:
                 page.locator('#start').click()
                 page.wait_for_function('run.engine!=="Browser"&&run.count>=2',timeout=95000)
                 page.locator('#toggle').click()
+                page.wait_for_function('!run.busy',timeout=45000)
                 print('CHECK server',page.evaluate('run.rows[0]'),flush=True)
                 assert page.evaluate('run.rows[0].answer===39 && run.rows[1].answer===39')
                 assert not spark or page.evaluate('run.rows[0].jobs.length===3')
@@ -95,6 +96,7 @@ try:
             page.wait_for_function("document.querySelector('#savedStats').textContent.includes('-6.0')")
             page.locator('[data-page="yarn"]').click()
             assert page.locator('#yTiming button').count()==6
+            if link!=http:screenshot(page,'yarn')
             assert 'container_' in page.locator('#yReceipt').inner_text()
             page.locator('#yTiming button').first.click()
             assert '1536' in page.locator('#yReceipt').inner_text()
@@ -111,4 +113,4 @@ try:
         b.close()
 finally:
     p.terminate()
-    p.wait(timeout=15)
+    p.wait(timeout=45)

@@ -5,3 +5,8 @@ __pycache__/
 *.class
 *.docx
 *.pdf
+BD16_Live.html
+run/
+yarn-evidence/
+dedicated-results*/
+*.private.jsonl
