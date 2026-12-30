@@ -1,0 +1,44 @@
+name: Spark on isolated YARN workers
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['yarn-lab/**', '.github/workflows/yarn-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare public data, Hadoop and Spark
+        run: |
+          set -eu
+          python prepare.py
+          python -m pip install -q pyspark==4.0.1 &
+          pid=$!
+          docker pull apache/hadoop:3.4.1
+          docker create --name hdist apache/hadoop:3.4.1 >/dev/null
+          docker cp hdist:/opt/hadoop "$RUNNER_TEMP/hadoop"
+          docker rm hdist
+          docker pull python:3.11-slim-bookworm
+          wait "$pid"
+      - name: Verify real stage profiles with two NodeManagers
+        run: bash yarn-lab/local.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: yarn-evidence
+          path: yarn-evidence/*.json
+          if-no-files-found: ignore
+          retention-days: 5
