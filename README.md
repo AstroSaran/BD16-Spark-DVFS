@@ -4,7 +4,16 @@
 
 ## Open the project
 
-- **Submission archive.** Extract the entire ZIP. In the BD16 folder open **BD16_Live.html**. It contains the data and JavaScript for offline use. The academic report and its companion MP4 accompany the private submission. They are distributed separately from this public repository.
+[Download the experiment branch as a ZIP](https://github.com/AstroSaran/BD16-Spark-DVFS/archive/refs/heads/experiment/stage-forecast-20261221.zip). Extract the archive before opening the files. The following three files work together offline.
+
+| File | Use |
+|---|---|
+| [BD16_Live.html](BD16_Live.html) | Open the dashboard locally. Under **YARN** choose pair 1 of the single-job experiment and inspect stage 66. |
+| [BD16_YARN_Appendix_F.docx](BD16_YARN_Appendix_F.docx) | Two editable pages of supplementary results. Pagination continues at page 23 after the 22 numbered pages of the main report. |
+| [BD16_YARN_Demo.mp4](BD16_YARN_Demo.mp4) | A 43-second silent, captioned walkthrough of browser timings, recorded YARN allocations and simulated delay costs. |
+
+
+- **Submission archive.** Extract the entire ZIP. In the BD16 folder open **BD16_Live.html**. It contains the data and JavaScript for offline use. The named course report and original browser recording are private. This repository contains only experiment materials and the new YARN demonstration.
 - **GitHub source download or clone.** Extract the archive and open **BD16_Live.html** in a current Chrome, Firefox or Edge browser. The complete standalone dashboard is included. Under YARN, scroll to **One Spark job with two shuffles** and compare job 57 with job 56. The raw dashboard.html is a template. To rebuild a separate uncompressed copy from source, use Python 3.11 or 3.12 and the commands below.
 - **Local API.** On Windows run Start_BD16.cmd. Elsewhere use `python -S serve.py --open --port 0` after installing the model. Use the Python engine for offline server inference. The optional local Spark engine needs Java and PySpark.
 - **Evidence.** Choose **YARN** for recorded allocations, **Spark replay** for modelled energy and delay sensitivity, and **Local benchmark** for live browser, Python or local Spark timings. The live benchmark does not drive YARN. The recorded browser demo predates the YARN tab.

@@ -9,3 +9,5 @@ run/
 yarn-evidence/
 dedicated-results*/
 *.private.jsonl
+!BD16_YARN_Appendix_F.docx
+supplement/

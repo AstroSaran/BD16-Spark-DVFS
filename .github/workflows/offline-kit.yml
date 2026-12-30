@@ -2,7 +2,7 @@ name: Build and verify an offline BD-16 research kit
 on:
   push:
     branches: ['experiment/stage-forecast-20261221']
-    paths: ['.github/workflows/offline-kit.yml','BD16_Live.html','evidence/BD16_YARN_Demo.mp4']
+    paths: ['.github/workflows/offline-kit.yml','BD16_Live.html','BD16_YARN_Demo.mp4']
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,13 +24,15 @@ jobs:
           mkdir -p "$RUNNER_TEMP/kit/BD16"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/kit/BD16"
           cd "$RUNNER_TEMP/kit/BD16"
+          echo "af58ed508555a012030f0f146080d60d6fc1914da0a6e9a31e592fcc0390da91  BD16_YARN_Demo.mp4" | sha256sum -c -
+          echo "39fb6af72d18d7ba924252d2d49756aa6b64c5f6c58a496dc9a8d9b1cd760656  BD16_YARN_Appendix_F.docx" | sha256sum -c -
           python -S install_model.py
           python -S transition_study.py
           python -S locality_baseline.py
           python -S serve.py --export run/BD16_Offline.html
           python -S pack_dashboard.py --check
           git_version="$GITHUB_SHA"
-          printf 'Public research kit at %s\nOpen BD16_Live.html for offline use. The academic report and companion MP4 are distributed separately.\n' "$git_version" > START_HERE.txt
+          printf 'Public research kit at %s\nOpen BD16_Live.html for offline use. Open BD16_YARN_Appendix_F.docx and BD16_YARN_Demo.mp4 together. The private academic report is distributed separately.\n' "$git_version" > START_HERE.txt
           python -S -B - <<'PY'
           import hashlib,pathlib,zipfile
           files=sorted(p for p in pathlib.Path('.').rglob('*') if p.is_file() and '__pycache__' not in p.parts)
