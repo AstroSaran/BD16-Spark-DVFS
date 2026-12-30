@@ -1,0 +1,64 @@
+name: Publish reproducible YARN figures and offline walkthrough
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['.github/workflows/yarn-demonstration.yml','record_yarn.py','appendix_yarn.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  supplementary:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install headless document and video tools
+        run: |
+          set -e
+          python -m pip install --quiet playwright Pillow imageio-ffmpeg python-docx pymupdf &
+          pid=$!
+          if ! command -v libreoffice >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -q -y --no-install-recommends libreoffice-writer fonts-liberation
+          fi
+          wait "$pid"
+      - name: Record the public offline dashboard
+        run: python -u record_yarn.py
+      - name: Render the benchmark tables and check the pages
+        run: |
+          set -eu
+          python appendix_yarn.py
+          libreoffice --headless --convert-to pdf --outdir supplement supplement/BD16_YARN_Appendix_F.docx
+          python - <<'PY'
+          from pathlib import Path
+          import base64,hashlib,pymupdf as pdf,zipfile
+          root=Path('supplement')
+          doc=pdf.open(root/'BD16_YARN_Appendix_F.pdf')
+          for idx,p in enumerate(doc):
+              print('SHEET',idx+1,repr(p.get_text()[-145:]),len(p.get_links()))
+              jpg=p.get_pixmap(matrix=pdf.Matrix(1.25,1.25)).tobytes('jpeg',jpg_quality=88)
+              for n in range(0,len(jpg),3000):print('PROOF',idx,n,base64.b64encode(jpg[n:n+3000]).decode())
+          assert len(doc)==2
+          assert '1,634.73' in doc[0].get_text() and '6,528' in doc[1].get_text()
+          assert all(len(p.get_links())>=2 for p in doc)
+          assert zipfile.ZipFile(root/'BD16_YARN_Appendix_F.docx').testzip() is None
+          for tag in ['BD16_YARN_Appendix_F.docx','BD16_YARN_Demo.mp4']:
+              data=(root/tag).read_bytes()
+              assert len(data)<4000000
+              print('VERIFIED',tag,len(data),hashlib.sha256(data).hexdigest())
+              for n in range(0,len(data),3000):
+                  print('MEDIA',tag,n,base64.b64encode(data[n:n+3000]).decode())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BD16-YARN-Supplement
+          path: |
+            supplement/BD16_YARN_Appendix_F.docx
+            supplement/BD16_YARN_Demo.mp4
+          retention-days: 30
+          if-no-files-found: error
