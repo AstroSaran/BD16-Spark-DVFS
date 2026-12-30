@@ -1,0 +1,63 @@
+name: Build and verify an offline BD-16 research kit
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['.github/workflows/offline-kit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build from tracked public project files only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kit/BD16"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/kit/BD16"
+          cd "$RUNNER_TEMP/kit/BD16"
+          python -S install_model.py
+          python -S transition_study.py
+          python -S locality_baseline.py
+          python -S serve.py --export BD16_Live.html
+          git_version="$GITHUB_SHA"
+          printf 'Public research kit at %s\nOpen BD16_Live.html for offline use. The academic report and companion MP4 are distributed separately.\n' "$git_version" > START_HERE.txt
+          python -S -B - <<'PY'
+          import hashlib,pathlib,zipfile
+          files=sorted(p for p in pathlib.Path('.').rglob('*') if p.is_file() and '__pycache__' not in p.parts)
+          with zipfile.ZipFile('../../roundtrip.zip','w',zipfile.ZIP_DEFLATED) as z:
+              for p in files:z.write(p)
+          with zipfile.ZipFile('../../roundtrip.zip') as z:
+              assert z.testzip() is None
+              z.extractall('../../verify')
+          for p in files:assert p.read_bytes()==(pathlib.Path('../../verify')/p).read_bytes()
+          print('Round trip:',len(files),'files')
+          PY
+          cd "$RUNNER_TEMP/verify"
+          python -S -B -m unittest -v
+          python -S -B audit.py
+          python -S -B local_check.py
+          python -S -B check_api.py
+          cmp BD16_Live.html run/BD16_Offline.html
+          python -S -B - <<'PY'
+          from pathlib import Path
+          import hashlib
+          print(hashlib.sha256(Path('BD16_Live.html').read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BD16-Offline-Research
+          path: |
+            ${{ runner.temp }}/kit/BD16/
+            !${{ runner.temp }}/kit/BD16/**/__pycache__/
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
