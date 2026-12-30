@@ -321,7 +321,7 @@ function showYarn(){
  $('yTiming').replaceChildren();
  function inspect(a,b){
    $('yTiming').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
-   table('yReceipt',['Stage','Participating container','Node','vcores','MiB','Result'],a.containers.map(id=>[a.id,id,...t.containers[id],a.value]));
+   table('yReceipt',['Stage','Time (ms)','Participating container','Node','vcores','MiB','Result'],a.containers.map(id=>[a.id,a.elapsed.toFixed(2),id,...t.containers[id],a.value]));
  }
  for(const [i,j] of pair.entries()){
    const label=document.createElement('strong');
@@ -331,8 +331,10 @@ function showYarn(){
      const b=document.createElement('button');
      b.className=a.index?'yLarge':'ySmall';
      b.style.width=(a.elapsed/width*100)+'%';
-     b.textContent=(a.index?'L':'S')+' · '+Math.round(a.elapsed)+' ms';
-     b.title=['Find source block','Find target block','Count reverse edges'][k]+' · stage '+a.id;
+     const full=(a.index?'L':'S')+' · '+Math.round(a.elapsed)+' ms';
+     b.textContent=(a.elapsed/width*$('yTiming').clientWidth<110)?(a.index?'L':'S'):full;
+     b.setAttribute('aria-label',full);
+     b.title=['Find source block','Find target block','Count reverse edges'][k]+' · stage '+a.id+' · '+full;
      b.onclick=()=>inspect(a,b);track.appendChild(b);
    });
    $('yTiming').append(label,track)
