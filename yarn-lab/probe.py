@@ -143,6 +143,8 @@ def main(sc):
     Path('allocation.json').write_text(json.dumps(record,indent=2))
     print('EVIDENCE',json.dumps(record),flush=True)
     experiment(sc,edges,profiles)
+    import dag
+    dag.run(sc,edges,profiles,get)
 if __name__=='__main__':
     with SparkContext(conf=SparkConf().setAppName('BD16-YARN-profiles')) as sc:
         sc.setLogLevel('WARN')
