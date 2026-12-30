@@ -33,12 +33,12 @@ def blocks(iterator, step, src, dst):
 
 def experiment(sc,edges,profiles):
     import statistics as stats,itertools
-    # Mean wall-clock seconds, not hardware energy. Charge planned vcore and memory requests.
+    # Median action milliseconds, not hardware energy. Charge planned vcore and memory requests.
     shapes=[(1,640),(2,1152)]
     counters={}
     records=[]
     trace={'master':sc.master,'app':sc.applicationId,'spark':sc.version,
-           'edges':len(edges),'containers':counters,'jobs':records,
+           'partitions':[16,1,24],'edges':len(edges),'containers':counters,'jobs':records,
            'units':'ms including orchestration; scoring uses requested vcore- and GiB-ms',
            'hardware_energy':None,'dvfs':False,'logical_workers':2,'physical_hosts':1}
     def elapsed(t):
@@ -65,7 +65,7 @@ def experiment(sc,edges,profiles):
             else:
                 idx=0 if policy=='cal-small' else 1
             cores,mem=shapes[idx]
-            partitioned=sc.parallelize(edges,[16,8,24][k]).withResources(profiles[idx])
+            partitioned=sc.parallelize(edges,[16,1,24][k]).withResources(profiles[idx])
             tasks=partitioned.mapPartitions(lambda it:result(it,k,source,target)).collect()
             bins=list(map(sum,zip(*(x[3] for x in tasks))))
             assert len(set(x[0] for x in tasks))==1
