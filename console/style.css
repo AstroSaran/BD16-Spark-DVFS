@@ -14,3 +14,15 @@ i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}i 
 #policy button{font-size:12px}#policy button:first-child{flex:1.28}
 @media(max-width:700px){.actions{gap:6px}.actions button{font-size:12px;padding:7px}.actions .primary{min-width:0}.actions button i svg{width:15px}.actions button{gap:5px}.heading .actions{flex-wrap:wrap}#policy button{font-size:11px}#policy button i{display:none}.raceGrid{grid-template-columns:1fr}.metric .value small{font-size:11px}}
 @media(max-width:385px){.actions #compare i,.actions #configure i{display:none}}
+
+.scopeBar,.delayFilters{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.scopeBar{border:1px solid #323644;background:#111622;padding:10px 16px;margin-bottom:16px;border-radius:12px}
+.scopeBar p{flex:1;margin:0;color:#c8cede;font-size:13px}
+.scopeBar span{font-weight:600;color:var(--green)}
+.scopeBar button{color:var(--lavender);font-size:12px;min-height:30px}
+.delayFilters{margin:15px 0}
+.delayFilters label{flex:1;min-width:138px}
+.delayFilters label:last-child{flex:2;min-width:min(230px,95%)}
+#delayResults td,#delayResults th{font-size:13px}
+#delayNote{color:var(--lavender)}
+@media(max-width:750px){.scopeBar{align-items:flex-start;gap:6px;flex-direction:column}.scopeBar p{font-size:12px}.scopeBar button{padding-left:0;background:none;border:none}nav button{padding-inline:6px;font-size:12px}.delayFilters{gap:10px}}

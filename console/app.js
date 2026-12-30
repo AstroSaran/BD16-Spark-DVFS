@@ -146,6 +146,8 @@ function start(config){
  let b=$('budget'),python=config.engine!=='Browser';b.min=python?50:5;b.max=python?8000:250;b.step=python?50:5;b.value=config.target??(python?config.engine==='Spark'?1500:500:35);
  $('minTime').textContent=b.min+' ms';$('maxTime').textContent=b.max+' ms';
  $('subtitle').innerHTML=[label(run.job),run.input?'Imported graph':'Generated graph',num(run.n)+' edges',run.limit?run.limit+' batches':'Manual stop'].join('<span>/</span>');
+ $('liveTitle').textContent=({'Browser':'Browser benchmark','Spark':'Spark local[4] benchmark','Python':'Local Python benchmark'})[config.engine];
+ $('scopeEngine').textContent=({'Browser':'Web Workers','Spark':'Local Spark','Python':'Python pool'})[config.engine];
  $('engineTag').textContent=config.engine==='Browser'?'Web Workers':config.engine==='Spark'?'Spark local[4]':'Python pool';
  $('race').hidden=!run.race;showComparison();
  state('Running');metrics();message('play','Started '+label(run.job)+' on '+run.engine);
@@ -207,14 +209,14 @@ function filters(from=0){
 function stopReplay(){clearInterval(timerReplay);timerReplay=null;$('play').innerHTML=icon('play')+'Play'}
 async function replay(){
  stopReplay();const k=values(),here=++sparkRequest;let result=D.trials[k.join('|')];
- $('replayMode').textContent=D.connection?'Local model inference':'Verified trajectories';
+ $('replayMode').textContent=D.connection?'Model inference + replay':'Offline simulation';
  if(!result){
   let query=new URLSearchParams(Object.fromEntries(['split','workload','stride','repeat','beta','policy'].map((key,i)=>[key,k[i]])));
   try{let resp=await fetch('/api/replay?'+query);if(!resp.ok)throw Error();result=await resp.json()}catch{toast('Cannot load the selected run. Open the standalone file to replay it offline.');return}
  }
  if(here!==sparkRequest)return;
  const [deadline,ref,stages]=result,steps=stages.map(s=>Object.fromEntries(s.map((x,i)=>[D.fields[i],x]))),last=steps.at(-1),energy=steps.reduce((a,s)=>a+s.stage_j,0);
- $('savedStats').innerHTML=stat(0,'Estimated energy',fmt(energy,2),'J','Fixed reference '+fmt(ref,2)+' J')+stat(1,'Stage duration',fmt(last.elapsed_ms),'ms','Includes simulated switches')+stat(2,'Energy saved',pct(100*(1-energy/ref)),'','Compared with fixed settings')+stat(3,'Deadline slack',fmt(last.slack_ms),'ms',last.slack_ms>=0?'Within budget':'Missed deadline');
+ $('savedStats').innerHTML=stat(0,'Estimated energy',fmt(energy,2),'J','Fixed reference '+fmt(ref,2)+' J')+stat(1,'Replayed duration',fmt(last.elapsed_ms),'ms','Includes simulated switches')+stat(2,'Estimated saving',pct(100*(1-energy/ref)),'','Compared with fixed settings')+stat(3,'Deadline slack',fmt(last.slack_ms),'ms',last.slack_ms>=0?'Within budget':'Missed deadline');
  const records=D.summary.filter(x=>x.split===k[0]&&x.beta===k[4]);
  $('setLabel').textContent=records[0].n+' runs per policy · '+k[4]+'× deadline';
  $('comparison').innerHTML=head(['Policy','Mean J','Saved','Late'],records.map(x=>row([policies[x.policy],fmt(x.mean_j,2),pct(x.saving_pct),x.misses+'/'+x.n],'class="'+(x.policy===k[5]?'selected':'')+'" data-policy="'+x.policy+'"')));
@@ -223,7 +225,7 @@ async function replay(){
   playIndex=idx;let s=steps[idx];
   $('timeline').innerHTML=steps.map((a,j)=>'<button class="'+(idx===j?'current':'')+'">S'+(j+1)+'<br><small>'+fmt(a.stage_ms,0)+' ms</small></button>').join('');
   [...$('timeline').children].forEach((b,j)=>b.onclick=()=>{stopReplay();stage(j)});
-  $('stageInfo').innerHTML='<div class="stats">'+stat(0,'Cores',s.slots,'','Virtual allocation','', 'cpu')+stat(1,'Heap',s.heap_mib,'MiB','Modeled allocation')+stat(2,'CPU speed',pct(s.f*100),'','Relative to reference')+stat(3,'Forecast',fmt(s.predicted_ms),'ms','Before time margin')+stat(0,'Measured',fmt(s.observed_ms),'ms','At reference speed')+stat(1,'Slack',fmt(s.slack_ms),'ms','After this stage')+'</div><div class="split"><span>Time used</span><span>'+fmt(s.elapsed_ms)+' / '+fmt(deadline)+' ms</span></div><div class="track"><div style="width:'+Math.min(100,s.elapsed_ms/deadline*100)+'%"></div></div><p>'+(s.fallback?'The fastest remaining path was selected because the reserved budget was too small.':'The chosen setting met the forecast budget.')+' Switching added '+fmt(s.change_ms)+' ms. The stage cost an estimated '+fmt(s.stage_j,2)+' J.</p>'
+  $('stageInfo').innerHTML='<div class="stats">'+stat(0,'Cores',s.slots,'','Virtual allocation','', 'cpu')+stat(1,'Heap',s.heap_mib,'MiB','Modeled allocation')+stat(2,'Simulated speed',pct(s.f*100),'','Relative to reference')+stat(3,'Forecast',fmt(s.predicted_ms),'ms','Before time margin')+stat(0,'Measured',fmt(s.observed_ms),'ms','At reference speed')+stat(1,'Slack',fmt(s.slack_ms),'ms','After this stage')+'</div><div class="split"><span>Time used</span><span>'+fmt(s.elapsed_ms)+' / '+fmt(deadline)+' ms</span></div><div class="track"><div style="width:'+Math.min(100,s.elapsed_ms/deadline*100)+'%"></div></div><p>'+(s.fallback?'The fastest remaining path was selected because the reserved budget was too small.':'The chosen setting met the forecast budget.')+' Switching added '+fmt(s.change_ms)+' ms. The stage cost an estimated '+fmt(s.stage_j,2)+' J.</p>'
  }
  stage(0);$('play').disabled=steps.length<2;
  $('play').onclick=()=>{if(timerReplay)return stopReplay();if(playIndex===steps.length-1)stage(0);$('play').innerHTML=icon('pause')+'Pause';timerReplay=setInterval(()=>{stage(playIndex+1);if(playIndex===steps.length-1)stopReplay()},1200)}
@@ -286,4 +288,13 @@ $('expand').onclick=()=>full(document.documentElement);$('wide').onclick=()=>ful
 $('connect').textContent=D.connection?D.connection.engine+' connected':'On device';
 $('privacy').textContent=D.connection?'Local inference · Loopback only':'Local processing · No external requests';
 window.onresize=()=>{if(run)drawChart()};window.onpagehide=()=>{if(run)snapshot(run)};
-filters();models();board=scene();start({job:'PageRank',n:510504,engine:'Browser',input:null,limit:120});
+function drawDelays(){
+ const rows=(D.transition||[]).filter(x=>Number(x.beta)===Number($('dbeta').value)&&x.policy===$('dpolicy').value&&x.mode===$('dmode').value);
+ $('stress').hidden=!rows.length;
+ if(!rows.length)return;
+ $('delayResults').innerHTML='<table><thead><tr><th>Assumed resize</th><th>Estimated saving</th><th>Late jobs</th><th>Resizes</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+num(x.cost_ms)+' ms</td><td style="color:var('+(x.estimated_saving_pct<0?'--orange':'--green')+')">'+fmt(x.estimated_saving_pct,2)+'%</td><td>'+x.misses+' / '+x.n+'</td><td>'+x.changes+'</td></tr>').join('')+'</tbody></table>';
+ $('delayNote').textContent=$('dmode').value==='replanned'?'The planner sees each assumed cost before it acts. With zero resizes, any remaining saving comes from simulated frequency scaling.':'This counterfactual keeps the actions from the 2 ms run. Negative savings mean the added delay makes this plan more costly than fixed settings.';
+}
+$('openStudy').onclick=()=>page('replay');
+for(const k of ['dbeta','dpolicy','dmode'])$(k).onchange=drawDelays;
+drawDelays();filters();models();board=scene();start({job:'PageRank',n:510504,engine:'Browser',input:null,limit:120});

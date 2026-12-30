@@ -1,0 +1,155 @@
+{
+  "app": "application_1798644865943_0001",
+  "master": "yarn",
+  "spark": "4.0.1",
+  "source": "web-Google stride 50",
+  "edges": 102101,
+  "experiments": [
+    {
+      "stage": 0,
+      "profile": 1,
+      "request": [
+        1,
+        640
+      ],
+      "duration_ms": 13520.29,
+      "cut": 88835,
+      "containers": [
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000002",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000004",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000003",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000005",
+          "mb": 1024,
+          "vcores": 1
+        }
+      ]
+    },
+    {
+      "stage": 1,
+      "profile": 1,
+      "request": [
+        1,
+        640
+      ],
+      "duration_ms": 1124.41,
+      "cut": 88835,
+      "containers": [
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000002",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000004",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000003",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000005",
+          "mb": 1024,
+          "vcores": 1
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "profile": 2,
+      "request": [
+        2,
+        1152
+      ],
+      "duration_ms": 5881.9,
+      "cut": 88835,
+      "containers": [
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000007",
+          "mb": 1536,
+          "vcores": 2
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "profile": 2,
+      "request": [
+        2,
+        1152
+      ],
+      "duration_ms": 1308.29,
+      "cut": 88835,
+      "containers": [
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000007",
+          "mb": 1536,
+          "vcores": 2
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "profile": 1,
+      "request": [
+        1,
+        640
+      ],
+      "duration_ms": 1199.66,
+      "cut": 88835,
+      "containers": [
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000002",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm1",
+          "cid": "container_1798644865943_0001_01_000004",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000003",
+          "mb": 1024,
+          "vcores": 1
+        },
+        {
+          "node": "nm2",
+          "cid": "container_1798644865943_0001_01_000005",
+          "mb": 1024,
+          "vcores": 1
+        }
+      ]
+    }
+  ],
+  "source_run": 52781474364,
+  "commit": "70496b8746da7674a54e4c6824e2f0cdd2b80f07"
+}

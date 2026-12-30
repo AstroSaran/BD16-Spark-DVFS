@@ -28,6 +28,8 @@ try:
             assert page.evaluate("run.rows[0].slots===2&&run.rows[1].slots===4")
             if link!=http:
                 page.wait_for_function('run.count>=11')
+                assert page.locator('#liveTitle').inner_text()=='Browser benchmark'
+                assert 'YARN' in page.locator('.scopeBar').inner_text()
                 screenshot(page,'desk')
                 page.set_viewport_size({'width':390,'height':844})
                 page.wait_for_timeout(250)
@@ -80,6 +82,11 @@ try:
                 assert not spark or page.evaluate('run.rows[0].jobs.length===3')
             page.locator('[data-page="replay"]').click()
             page.wait_for_selector('#timeline button')
+            assert page.locator('#delayResults tbody tr').count()==6
+            assert '23.92%' in page.locator('#delayResults tbody tr').first.inner_text()
+            page.locator('#dmode').select_option('unchanged plan')
+            assert '-5.62%' in page.locator('#delayResults').inner_text()
+            page.locator('#dmode').select_option('replanned')
             assert page.locator('#timeline button').count()==6
             page.locator('#timeline button').nth(3).click()
             page.locator('#split').select_option('Full')

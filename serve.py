@@ -55,6 +55,8 @@ class Lab:
                     priors[name].append({'n':(5105039+stride-1)//stride,'workload':proxy,
                         'pair':[sum(x[c].ms for x in pred) for c in (2,4)],'split':source})
         payload['priors']=priors
+        summary=ROOT/'evidence'/'transition_summary.csv'
+        payload['transition']=read(summary) if summary.exists() else []
         text=(ROOT/'dashboard.html').read_text(encoding='utf-8')
         for name in ('style.css','graph.js','topology.js','app.js'):
             text=text.replace('/*'+name+'*/',(ROOT/'console'/name).read_text(encoding='utf-8'))

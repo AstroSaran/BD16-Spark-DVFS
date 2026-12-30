@@ -6,7 +6,7 @@ spark-submit --master yarn --deploy-mode client --driver-memory 1g \
  --conf spark.ui.enabled=false --conf spark.dynamicAllocation.enabled=true \
  --conf spark.dynamicAllocation.shuffleTracking.enabled=true --conf spark.shuffle.service.enabled=false \
  --conf spark.dynamicAllocation.minExecutors=0 --conf spark.dynamicAllocation.initialExecutors=0 \
- --conf spark.dynamicAllocation.maxExecutors=4 --conf spark.dynamicAllocation.executorIdleTimeout=20s \
+ --conf spark.dynamicAllocation.maxExecutors=4 --conf spark.dynamicAllocation.executorIdleTimeout=180s \
  --conf spark.executor.instances=0 --conf spark.executor.memory=512m --conf spark.executor.cores=1 \
  --conf spark.executor.memoryOverhead=384 --conf spark.yarn.am.memory=512m \
  --conf spark.yarn.maxAppAttempts=1 --conf spark.yarn.submit.waitAppCompletion=true \

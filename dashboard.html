@@ -4,13 +4,14 @@
 <style>/*style.css*/</style></head><body>
 <header><div class="wrapper bar">
 <div class="logo"><svg width="35" height="34" viewBox="0 0 36 34" aria-hidden="true"><path fill="#c6afff" d="M2 11 20 1h14L16 11z"/><path fill="#9973ff" d="M2 22 20 12h14L16 22z"/><path fill="#7244ec" d="m2 33 18-10h14L16 33z"/></svg>Flux<span>BD16</span></div>
-<nav><button data-page="live" class="active"><i data-icon="pulse"></i>Live console</button><button data-page="replay"><i data-icon="replay"></i>Spark replay</button><button data-page="models"><i data-icon="layers"></i>Models</button><button data-page="history"><i data-icon="clock"></i>History</button></nav>
+<nav><button data-page="live" class="active"><i data-icon="pulse"></i>Local benchmark</button><button data-page="replay"><i data-icon="replay"></i>Spark replay</button><button data-page="models"><i data-icon="layers"></i>Models</button><button data-page="history"><i data-icon="clock"></i>History</button></nav>
 <div class="tools"><span id="connect"></span><button class="icon" id="help" aria-label="How the console works" title="How the console works"><i data-icon="help"></i></button><button class="icon" id="expand" aria-label="Fullscreen" title="Fullscreen"><i data-icon="expand"></i></button></div>
 </div></header>
 <main class="wrapper">
 <section id="live">
-<div class="heading"><div><div class="flex"><h1>Live execution</h1><span id="status" class="badge">Starting</span></div><div id="subtitle" class="sub"></div></div>
+<div class="heading"><div><div class="flex"><h1 id="liveTitle">Browser benchmark</h1><span id="status" class="badge">Starting</span></div><div id="subtitle" class="sub"></div></div>
 <div class="actions"><button id="compare" title="Measure both worker counts"><i data-icon="layers"></i>Compare</button><button id="configure"><i data-icon="sliders"></i>Configure</button><button id="stop" class="icon" title="Stop run" aria-label="Stop run"><i data-icon="stop"></i></button><button id="toggle" class="primary"></button></div></div>
+<div class="scopeBar"><span id="scopeEngine">Browser workers</span><p>Timing and parallelism are live. This view controls no YARN allocations or CPU clocks and reads no power meter.</p><button id="openStudy">Inspect Spark replay →</button></div>
 <article class="inner" id="race" hidden></article><div class="stats" id="stats"></div>
 <div class="layout">
 <article id="scene"><div class="panelhead"><h2><i data-icon="network"></i>Worker topology</h2><div class="flex"><span class="tag" id="engineTag"></span><button class="icon plain" id="resetView" title="Reset view" aria-label="Reset view"><i data-icon="rotate"></i></button><button class="icon plain" id="wide" title="Enlarge topology" aria-label="Enlarge topology"><i data-icon="fit"></i></button></div></div>
@@ -39,10 +40,17 @@
 <article class="table-panel"><div class="panelhead"><h2>Batch results</h2><button id="download"><i data-icon="download"></i>Export CSV</button></div><div class="scroll" id="results"></div></article>
 </section>
 <section id="replay" hidden>
-<div class="heading"><div><h1>Spark replay</h1><p>Revisit measured Spark stages with simulated resource settings and energy.</p></div><span class="tag" id="replayMode"></span></div>
+<div class="heading"><div><h1>Spark replay</h1><p>Recorded Spark timings · simulated allocation, frequency, switching delay and energy</p></div><span class="tag" id="replayMode"></span></div>
 <div id="filters"></div><div class="stats" id="savedStats"></div>
 <div class="layout"><article class="inner"><div class="split"><h2>Stage timeline</h2><button id="play" class="primary">Play</button></div><div id="timeline"></div><div id="stageInfo"></div></article>
 <article class="inner"><h2>Policy comparison</h2><p id="setLabel"></p><div class="scroll" id="comparison"></div><p>Click any policy to compare. Savings use total estimated joules relative to fixed settings.</p></article></div>
+<article class="inner" id="stress"><div class="split"><h2>What if resizing takes longer?</h2><span class="tag">Separate study · 80 cases</span></div>
+<p>Original local Spark traces, four jobs at two sizes. These hypothetical costs include the first change from the fixed configuration. The filters above apply only to the stage replay.</p>
+<div class="delayFilters">
+<label>Deadline<select id="dbeta"><option value="1.2">1.2×</option><option value="1.5" selected>1.5×</option><option value="2">2.0×</option></select></label>
+<label>Policy<select id="dpolicy"><option>Joint</option><option value="Size">Sizing only</option></select></label>
+<label>Planning<select id="dmode"><option value="replanned">Replan with each cost</option><option value="unchanged plan">Keep the original 2 ms plan</option></select></label>
+</div><div id="delayResults" class="scroll"></div><p id="delayNote" aria-live="polite"></p></article>
 <article class="inner"><h2>Calibration and scope</h2><p>Repeats 1–3 provide the calibration. Later uses repeats 9–13 on the archived runner. Workers covers the original jobs on two Spark workers. Unseen tests three new jobs. Full uses all 5,105,039 SNAP web-Google edges. The two Spark workers share a single host. The trace budget excludes driver gaps and planner overhead. The system does not change physical CPU frequency or YARN containers.</p></article>
 </section>
 <section id="models" hidden><div class="heading"><div><h1>Model evidence</h1><p>Held-out prediction error, inference cost and the scheduler selection.</p></div><span class="tag" id="runid"></span></div>

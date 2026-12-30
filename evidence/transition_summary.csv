@@ -1,0 +1,73 @@
+beta,policy,cost_ms,mode,n,estimated_saving_pct,misses,changes
+1.2,Joint,2,replanned,80,15.0342569,19,160
+1.2,Joint,2,unchanged plan,80,15.0342569,19,160
+1.2,Joint,20,replanned,80,11.59121036,18,55
+1.2,Joint,20,unchanged plan,80,12.69862337,48,160
+1.2,Joint,200,replanned,80,8.64392762,9,0
+1.2,Joint,200,unchanged plan,80,-10.65771192,79,160
+1.2,Joint,1000,replanned,80,8.64392762,9,0
+1.2,Joint,1000,unchanged plan,80,-114.46364656,79,160
+1.2,Joint,2000,replanned,80,8.64392762,9,0
+1.2,Joint,2000,unchanged plan,80,-244.22106486,79,160
+1.2,Joint,5000,replanned,80,8.64392762,9,0
+1.2,Joint,5000,unchanged plan,80,-633.49331976,79,160
+1.2,Size,2,replanned,80,9.54017232,14,152
+1.2,Size,2,unchanged plan,80,9.54017232,14,152
+1.2,Size,20,replanned,80,6.55152455,12,81
+1.2,Size,20,unchanged plan,80,7.32132046,36,152
+1.2,Size,200,replanned,80,0.0,6,0
+1.2,Size,200,unchanged plan,80,-14.86719807,80,152
+1.2,Size,1000,replanned,80,0.0,6,0
+1.2,Size,1000,unchanged plan,80,-113.48283597,80,152
+1.2,Size,2000,replanned,80,0.0,6,0
+1.2,Size,2000,unchanged plan,80,-236.75238336,80,152
+1.2,Size,5000,replanned,80,0.0,6,0
+1.2,Size,5000,unchanged plan,80,-606.56102552,80,152
+1.5,Joint,2,replanned,80,23.9229203,10,184
+1.5,Joint,2,unchanged plan,80,23.9229203,10,184
+1.5,Joint,20,replanned,80,23.3464383,12,68
+1.5,Joint,20,unchanged plan,80,21.23694175,30,184
+1.5,Joint,200,replanned,80,17.93480738,5,14
+1.5,Joint,200,unchanged plan,80,-5.62284384,80,184
+1.5,Joint,1000,replanned,80,20.95657616,6,0
+1.5,Joint,1000,unchanged plan,80,-124.99966868,80,184
+1.5,Joint,2000,replanned,80,20.95657616,6,0
+1.5,Joint,2000,unchanged plan,80,-274.22069972,80,184
+1.5,Joint,5000,replanned,80,20.95657616,6,0
+1.5,Joint,5000,unchanged plan,80,-721.88379286,80,184
+1.5,Size,2,replanned,80,23.3521122,0,103
+1.5,Size,2,unchanged plan,80,23.3521122,0,103
+1.5,Size,20,replanned,80,20.91441291,5,102
+1.5,Size,20,unchanged plan,80,21.84854811,8,103
+1.5,Size,200,replanned,80,9.48048343,5,18
+1.5,Size,200,unchanged plan,80,6.81290727,68,103
+1.5,Size,1000,replanned,80,0.0,0,0
+1.5,Size,1000,unchanged plan,80,-60.01216316,80,103
+1.5,Size,2000,replanned,80,0.0,0,0
+1.5,Size,2000,unchanged plan,80,-143.54350119,80,103
+1.5,Size,5000,replanned,80,0.0,0,0
+1.5,Size,5000,unchanged plan,80,-394.13751528,80,103
+2.0,Joint,2,replanned,80,28.68377663,0,190
+2.0,Joint,2,unchanged plan,80,28.68377663,0,190
+2.0,Joint,20,replanned,80,28.20714879,0,121
+2.0,Joint,20,unchanged plan,80,25.91021182,3,190
+2.0,Joint,200,replanned,80,27.29604903,3,15
+2.0,Joint,200,unchanged plan,80,-1.82543634,79,190
+2.0,Joint,1000,replanned,80,26.45088398,0,0
+2.0,Joint,1000,unchanged plan,80,-125.09498373,80,190
+2.0,Joint,2000,replanned,80,26.45088398,0,0
+2.0,Joint,2000,unchanged plan,80,-279.18191796,80,190
+2.0,Joint,5000,replanned,80,26.45088398,0,0
+2.0,Joint,5000,unchanged plan,80,-741.44272066,80,190
+2.0,Size,2,replanned,80,24.29965808,0,90
+2.0,Size,2,unchanged plan,80,24.29965808,0,90
+2.0,Size,20,replanned,80,22.98586422,0,90
+2.0,Size,20,unchanged plan,80,22.98586422,0,90
+2.0,Size,200,replanned,80,13.67180791,1,30
+2.0,Size,200,unchanged plan,80,9.84792562,40,90
+2.0,Size,1000,replanned,80,3.25033145,0,10
+2.0,Size,1000,unchanged plan,80,-48.54291261,70,90
+2.0,Size,2000,replanned,80,0.0,0,0
+2.0,Size,2000,unchanged plan,80,-121.53146041,80,90
+2.0,Size,5000,replanned,80,0.0,0,0
+2.0,Size,5000,unchanged plan,80,-340.49710379,80,90
