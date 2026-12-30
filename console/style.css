@@ -36,3 +36,13 @@ i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}i 
 #yReceipt td:nth-child(3),#yApp{font-family:monospace}
 @media(max-width:1180px){nav{gap:2px}nav button{padding:0 6px}}
 @media(max-width:700px){nav{overflow-x:auto}nav button{padding:0 3px;font-size:11px;flex-shrink:0}.yTrack button{font-size:11px}#yApp{overflow-wrap:anywhere}}
+
+#dagCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+#dagCards button{display:flex;align-items:flex-start;flex-direction:column;gap:8px;padding:16px;height:auto;white-space:normal;text-align:left;line-height:1.35}
+#dagCards button[aria-pressed=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+#dagCards span{font-variant-numeric:tabular-nums;color:var(--sub);font-size:13px}
+#dagCards strong{font-size:17px}
+#dagCards i{height:5px;min-width:2px;border-radius:5px;background:var(--lavender)}
+#dagCards button[aria-pressed=true] i{background:var(--green)}
+#dagDetail,#dagSummary{color:#e0e3f9}
+@media(max-width:700px){#dagCards{grid-template-columns:1fr}#dagCards button{gap:4px;padding:11px}#dagCards strong{font-size:15px}#dagCards span{font-size:12px}}

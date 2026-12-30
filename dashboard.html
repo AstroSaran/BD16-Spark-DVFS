@@ -67,6 +67,15 @@
 <div id="yReceipt" class="scroll"></div>
 <p>Each bar ends at the measured completion time. The right edge marks the deadline unless a run was late. Select a segment to inspect its YARN containers. The controller uses calibration times and requested resources for participating executors. Idle capacity, CPU frequency and joules are outside this score.</p>
 </article>
+<article class="inner" id="dagPanel" hidden>
+<div class="split"><h2>One Spark job with two shuffles</h2><a id="dagSource" target="_blank" rel="noopener">View job logs ↗</a></div>
+<p>Out-degree histogram on the same graph sample. Each job has one collect action. Both paths were chosen before submission. Spark schedules a matching executor pool at each shuffle boundary.</p>
+<div class="delayFilters"><label>Paired test<select id="dagPair"></select></label><label>Executor path<select id="dagPath"><option value="LSL">Large → small → large</option><option value="LLL">Large throughout</option></select></label></div>
+<p id="dagSummary"></p>
+<div id="dagCards"></div><p id="dagDetail"></p>
+<div class="scroll" id="dagContainers"></div>
+<p id="dagFoot"></p>
+</article>
 <article class="inner"><div class="split"><h2>First use and reuse</h2><span class="tag">Separate application</span></div><div class="scroll" id="yCold"></div>
 <p>Small requests use 640 MiB heap, large requests 1,152 MiB. Both add 384 MiB overhead. Spark selects executors with a matching profile. The times include the whole action, including computation. These are not isolated container launch times.</p></article>
 </section>

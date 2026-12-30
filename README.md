@@ -31,6 +31,12 @@ See [the wide run](https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/52
 
 The reference deadline is 1.5 times the sum of the three large-profile median durations. At each stage the controller enumerates remaining profile paths and minimises the sum of calibrated median scores subject to a 5% reserve. Each score is elapsed milliseconds × number of participating executors × (vcores + requested GiB). If no path fits, it selects the fastest one. This heuristic ignores idle executors, uses arbitrary relative weights and does not measure energy or total resource occupancy. Changing profiles can keep both pools allocated.
 
+## One Spark job with actual shuffle boundaries
+
+[Run 52795216319](https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/52795216319) used one collect action per out-degree histogram. The RDD chain had 16 map tasks, one reducer and eight final tasks. Two real shuffles separate the three stages. This is a predefined profile path, separate from the driver-side adaptive test above. See [analysis and receipts](SHUFFLE_RESULTS.md).
+
+Both schedules met 8/8 deadlines. Keeping a large executor throughout had a lower median driver time (1,514.47 ms) than large → small → large (1,634.73 ms). All 19 job-end snapshots showed the same application allocation of 7 vcores and 6,528 MiB across six running containers. Only nm2 handled tasks for this histogram. The run verifies profile selection inside one Spark job. It shows no release of allocated capacity at the observation points and no measured energy savings.
+
 ## What the energy model establishes
 
 The original 80-case local-mode study in [results](results/summary.csv) differs from the 240-case held-out study below. At 1.5×, fixed, sizing-only, DVFS-only and joint estimated savings were 0%, 23.35%, 20.96% and 23.92%. They missed 0, 0, 6 and 10 of 80 deadlines respectively. The joint result at 2.0× was 28.68% with 0 misses. Sizing alone met more deadlines than joint control at 1.5×.

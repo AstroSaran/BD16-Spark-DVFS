@@ -21,6 +21,8 @@ jobs:
         run: |
           set -eu
           python -S install_model.py
+          python -S -m unittest -v
+          python -S audit.py
           python -S serve.py --export run/BD16_Offline.html
           if test -f BD16_Live.html; then
             python -S pack_dashboard.py --check

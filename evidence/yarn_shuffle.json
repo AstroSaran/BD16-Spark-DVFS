@@ -1,0 +1,847 @@
+{
+  "source": "web-Google stride 50",
+  "master": "yarn",
+  "app": "application_1798649318305_0001",
+  "edges": 102101,
+  "vertices_with_outgoing_edges": 101516,
+  "buckets": 9,
+  "spark": "4.0.1",
+  "deadline_ms": 2351.467,
+  "containers": {
+    "container_1798649318305_0001_01_000006": [
+      "nm2",
+      2,
+      1536
+    ],
+    "container_1798649318305_0001_01_000004": [
+      "nm2",
+      1,
+      1024
+    ]
+  },
+  "physical_energy_j": null,
+  "frequency_control": false,
+  "host_vms": 1,
+  "logical_nodemanagers": 2,
+  "jobs": [
+    {
+      "path": "LLL",
+      "rep": -3,
+      "job": 53,
+      "wall_ms": 2073.474,
+      "stages": [
+        {
+          "stage": 53,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 1098,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 54,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 261,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 55,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 652,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": null
+    },
+    {
+      "path": "LLL",
+      "rep": -2,
+      "job": 54,
+      "wall_ms": 1561.659,
+      "stages": [
+        {
+          "stage": 56,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 833,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 57,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 167,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 58,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 529,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": null
+    },
+    {
+      "path": "LLL",
+      "rep": -1,
+      "job": 55,
+      "wall_ms": 1567.645,
+      "stages": [
+        {
+          "stage": 59,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 745,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 60,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 203,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 61,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 589,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": null
+    },
+    {
+      "path": "LLL",
+      "rep": 0,
+      "job": 56,
+      "wall_ms": 1496.635,
+      "stages": [
+        {
+          "stage": 62,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 739,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 63,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 152,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 64,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 565,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 0,
+      "job": 57,
+      "wall_ms": 1896.938,
+      "stages": [
+        {
+          "stage": 65,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 740,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 66,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 494,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 67,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 617,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 1,
+      "job": 58,
+      "wall_ms": 1689.042,
+      "stages": [
+        {
+          "stage": 68,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 740,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 69,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 247,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 70,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 667,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 1,
+      "job": 59,
+      "wall_ms": 1600.001,
+      "stages": [
+        {
+          "stage": 71,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 743,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 72,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 150,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 73,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 670,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 2,
+      "job": 60,
+      "wall_ms": 1493.846,
+      "stages": [
+        {
+          "stage": 74,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 745,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 75,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 140,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 76,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 571,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 2,
+      "job": 61,
+      "wall_ms": 1614.572,
+      "stages": [
+        {
+          "stage": 77,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 799,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 78,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 201,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 79,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 580,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 3,
+      "job": 62,
+      "wall_ms": 1512.56,
+      "stages": [
+        {
+          "stage": 80,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 722,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 81,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 194,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 82,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 564,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 3,
+      "job": 63,
+      "wall_ms": 1528.508,
+      "stages": [
+        {
+          "stage": 83,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 761,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 84,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 136,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 85,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 586,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 4,
+      "job": 64,
+      "wall_ms": 1695.838,
+      "stages": [
+        {
+          "stage": 86,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 811,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 87,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 251,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 88,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 603,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 4,
+      "job": 65,
+      "wall_ms": 1599.654,
+      "stages": [
+        {
+          "stage": 89,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 778,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 90,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 185,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 91,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 598,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 5,
+      "job": 66,
+      "wall_ms": 1654.893,
+      "stages": [
+        {
+          "stage": 92,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 870,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 93,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 182,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 94,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 566,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 5,
+      "job": 67,
+      "wall_ms": 1526.45,
+      "stages": [
+        {
+          "stage": 95,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 756,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 96,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 182,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 97,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 554,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 6,
+      "job": 68,
+      "wall_ms": 1444.755,
+      "stages": [
+        {
+          "stage": 98,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 716,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 99,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 130,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 100,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 561,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 6,
+      "job": 69,
+      "wall_ms": 1404.999,
+      "stages": [
+        {
+          "stage": 101,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 669,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 102,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 163,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 103,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 535,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LSL",
+      "rep": 7,
+      "job": 70,
+      "wall_ms": 1688.536,
+      "stages": [
+        {
+          "stage": 104,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 678,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 105,
+          "profile": 1,
+          "tasks": {
+            "container_1798649318305_0001_01_000004": 1
+          },
+          "stage_ms": 238,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 106,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 740,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    },
+    {
+      "path": "LLL",
+      "rep": 7,
+      "job": 71,
+      "wall_ms": 1502.497,
+      "stages": [
+        {
+          "stage": 107,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 16
+          },
+          "stage_ms": 781,
+          "shuffle_write": 478985,
+          "shuffle_read": 0
+        },
+        {
+          "stage": 108,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 1
+          },
+          "stage_ms": 144,
+          "shuffle_write": 570,
+          "shuffle_read": 478985
+        },
+        {
+          "stage": 109,
+          "profile": 2,
+          "tasks": {
+            "container_1798649318305_0001_01_000006": 8
+          },
+          "stage_ms": 542,
+          "shuffle_write": 0,
+          "shuffle_read": 570
+        }
+      ],
+      "allocated_mib": 6528,
+      "allocated_vcores": 7,
+      "running_containers": 6,
+      "answer_sha256": "facb24db230831b2be39a38b29d632f1f08d063f54a0509ff41baa0eef45e9f1",
+      "late": false
+    }
+  ],
+  "source_run": 52795216319,
+  "commit": "a08f8aa1abd4f4aab59035f61ffabd9c3b3ee972"
+}

@@ -342,5 +342,44 @@ function showYarn(){
  $('yTiming').querySelectorAll('button')[4].click();
  const chosen=t.jobs.filter(j=>j.policy==='sizing'), actions=chosen.flatMap(j=>j.actions);
  $('ySummary').textContent='Across five adaptive tests, '+actions.filter(a=>!a.index).length+' of 15 stages used small executors. '+chosen.filter(j=>j.late).length+' jobs were late. S = 1 vcore, 1,024 MiB. L = 2 vcores, 1,536 MiB.';
+ if(D.shuffle)showShuffle(table);
  table('yCold',['Stage','Profile','Action (ms)','Participants','Crossing edges'],D.alloc.experiments.map((a,i)=>[a.stage,['Small · first','Small · repeat','Large · first','Large · repeat','Small · return'][i],a.duration_ms.toFixed(2),a.containers.length,a.cut]));
+}
+
+function showShuffle(table){
+ const trace=D.shuffle;
+ $('dagPanel').hidden=false;
+ $('dagSource').href='https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/'+Number(trace.source_run);
+ const pair=$('dagPair'),path=$('dagPath');
+ if(!pair.options.length)for(let n=1;n<=8;n++)pair.add(new Option('Pair '+n,n-1));
+ const measured=trace.jobs.filter(x=>x.rep>=0);
+ const ms=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2})+' ms';
+ const kib=x=>(x/1024).toFixed(1)+' KiB';
+ function display(){
+   const r=measured.find(x=>x.rep===Number(pair.value)&&x.path===path.value);
+   const other=measured.find(x=>x.rep===r.rep&&x.path!==r.path);
+   const peak=Math.max(...r.stages.map(s=>s.stage_ms));
+   $('dagSummary').textContent='Job '+r.job+' · '+ms(r.wall_ms)+' · '+(r.late?'Late':'On time')+' against '+ms(trace.deadline_ms)+'. Paired '+other.path+' job '+other.job+' took '+ms(other.wall_ms)+'.';
+   const zone=$('dagCards');
+   zone.replaceChildren();
+   for(const [i,s] of r.stages.entries()){
+     const button=document.createElement('button');
+     const title=document.createElement('strong'),label=document.createElement('span'),bar=document.createElement('i');
+     title.textContent=['Count outgoing links','Group by out-degree','Collect histogram'][i];
+     label.textContent='Stage '+s.stage+' · '+(r.path[i]==='L'?'Large':'Small')+' · '+ms(s.stage_ms);
+     bar.style.width=100*s.stage_ms/peak+'%';
+     button.append(title,label,bar);
+     button.onclick=()=>{
+        for(const b of zone.children)b.setAttribute('aria-pressed',String(button===b));
+        $('dagDetail').textContent='Stage '+s.stage+' · '+kib(s.shuffle_read)+' shuffle read · '+kib(s.shuffle_write)+' shuffle written. The table lists the containers that ran tasks in this stage.';
+        table('dagContainers',['Node','vcores','MiB','Tasks','Container'],Object.entries(s.tasks).map(([cid,n])=>[...trace.containers[cid],n,cid]));
+     };
+     zone.appendChild(button);
+   }
+   zone.children[1].click();
+   const snapshots=r.allocated_mib==null?'':('Only nm2 processed this histogram in the recorded run. After the job, YARN reported '+r.allocated_vcores+' vcores and '+r.allocated_mib+' MiB for the application, including its master and idle executors. ');
+   $('dagFoot').textContent=snapshots+'All '+trace.vertices_with_outgoing_edges.toLocaleString('en-US')+' source vertices were accounted for. Stage bars use listener timestamps relative to the longest stage. Job times also include driver work. These records contain no power readings.';
+ }
+ pair.onchange=path.onchange=display;
+ display()
 }

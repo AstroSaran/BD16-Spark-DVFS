@@ -20,6 +20,13 @@ with sync_playwright() as browser:
         page.locator('#yShape').select_option(index=1)
         assert '1536' in page.locator('#yReceipt').inner_text()
         page.locator('#yPair').select_option('4')
+        assert page.locator('#dagCards button').count()==3
+        assert '1024' in page.locator('#dagContainers').inner_text()
+        page.locator('#dagPair').select_option('7')
+        page.locator('#dagPath').select_option('LLL')
+        assert '1536' in page.locator('#dagContainers').inner_text()
+        page.locator('#dagCards button').first.click()
+        assert 'shuffle written' in page.locator('#dagDetail').inner_text()
         assert 'container_' in page.locator('#yReceipt').inner_text()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         page.locator('[data-page=replay]').click()
