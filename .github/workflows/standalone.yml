@@ -37,12 +37,3 @@ jobs:
           path: BD16_Live.html
           if-no-files-found: error
           retention-days: 30
-      - name: Export reproducible public dashboard source for review
-        run: |
-          python -S - <<'PY'
-          import json
-          from pathlib import Path
-          page=Path('BD16_Live.html').read_text(encoding='utf8')
-          for i in range(0,len(page),2400):
-              print('DEMO_SOURCE',i,json.dumps(page[i:i+2400]))
-          PY

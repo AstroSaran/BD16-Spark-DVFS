@@ -4,14 +4,15 @@
 
 ## Open the project
 
-- **Submission archive.** Extract the entire ZIP. In the BD16 folder open **BD16_Live.html**. It contains the data and JavaScript for offline use. The report and its companion MP4 sit together in that folder.
-- **GitHub source download or clone.** From the project root, use Python 3.11 or 3.12 to run the two commands below. Then open the generated file. The raw dashboard.html is a build template.
+- **Submission archive.** Extract the entire ZIP. In the BD16 folder open **BD16_Live.html**. It contains the data and JavaScript for offline use. The academic report and its companion MP4 accompany the private submission. They are distributed separately from this public repository.
+- **GitHub source download or clone.** Extract the archive and open **BD16_Live.html** in a current Chrome, Firefox or Edge browser. The complete standalone dashboard is included. Under YARN, scroll to **One Spark job with two shuffles** and compare job 57 with job 56. The raw dashboard.html is a template. To rebuild a separate uncompressed copy from source, use Python 3.11 or 3.12 and the commands below.
 - **Local API.** On Windows run Start_BD16.cmd. Elsewhere use `python -S serve.py --open --port 0` after installing the model. Use the Python engine for offline server inference. The optional local Spark engine needs Java and PySpark.
 - **Evidence.** Choose **YARN** for recorded allocations, **Spark replay** for modelled energy and delay sensitivity, and **Local benchmark** for live browser, Python or local Spark timings. The live benchmark does not drive YARN. The recorded browser demo predates the YARN tab.
 
 ```bash
 python -S install_model.py
-python -S serve.py --export BD16_Live.html
+python -S serve.py --export run/BD16_Offline.html
+python -S pack_dashboard.py --check
 ```
 
 ## What ran on YARN

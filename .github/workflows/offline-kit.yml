@@ -2,7 +2,7 @@ name: Build and verify an offline BD-16 research kit
 on:
   push:
     branches: ['experiment/stage-forecast-20261221']
-    paths: ['.github/workflows/offline-kit.yml']
+    paths: ['.github/workflows/offline-kit.yml','BD16_Live.html','evidence/BD16_YARN_Demo.mp4']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +27,8 @@ jobs:
           python -S install_model.py
           python -S transition_study.py
           python -S locality_baseline.py
-          python -S serve.py --export BD16_Live.html
+          python -S serve.py --export run/BD16_Offline.html
+          python -S pack_dashboard.py --check
           git_version="$GITHUB_SHA"
           printf 'Public research kit at %s\nOpen BD16_Live.html for offline use. The academic report and companion MP4 are distributed separately.\n' "$git_version" > START_HERE.txt
           python -S -B - <<'PY'
@@ -46,7 +47,7 @@ jobs:
           python -S -B audit.py
           python -S -B local_check.py
           python -S -B check_api.py
-          cmp BD16_Live.html run/BD16_Offline.html
+          python -S -B pack_dashboard.py --check
           python -S -B - <<'PY'
           from pathlib import Path
           import hashlib
