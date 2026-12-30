@@ -26,3 +26,13 @@ i{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}i 
 #delayResults td,#delayResults th{font-size:13px}
 #delayNote{color:var(--lavender)}
 @media(max-width:750px){.scopeBar{align-items:flex-start;gap:6px;flex-direction:column}.scopeBar p{font-size:12px}.scopeBar button{padding-left:0;background:none;border:none}nav button{padding-inline:6px;font-size:12px}.delayFilters{gap:10px}}
+
+#yarn article{margin-bottom:16px}#yarn a{color:var(--lavender);font-size:13px}
+#yarn p{line-height:1.6}#yarn .split{flex-wrap:wrap;gap:10px}
+#yTiming{font-size:13px}.yTrack{display:flex;margin:9px 0 20px;background:#232738;border-radius:8px;overflow:hidden}
+.yTrack button{height:50px;color:#101728;font-variant-numeric:tabular-nums;border:1px solid #171829;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px;min-width:0}
+.yTrack button[aria-pressed=true]{box-shadow:inset 0 0 0 3px white}
+.yTrack .yLarge{background:#b39df4}.yTrack .ySmall{background:#64e5c4}
+#yReceipt td:nth-child(2),#yApp{font-family:monospace}
+@media(max-width:1180px){nav{gap:2px}nav button{padding:0 6px}}
+@media(max-width:700px){nav{overflow-x:auto}nav button{padding:0 3px;font-size:11px;flex-shrink:0}.yTrack button{font-size:11px}#yApp{overflow-wrap:anywhere}}

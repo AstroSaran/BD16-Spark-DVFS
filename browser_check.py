@@ -93,6 +93,15 @@ try:
             page.locator('#workload').select_option('CrossBlock')
             page.locator('#repeat').select_option('10')
             page.wait_for_function("document.querySelector('#savedStats').textContent.includes('-6.0')")
+            page.locator('[data-page="yarn"]').click()
+            assert page.locator('#yTiming button').count()==6
+            assert 'container_' in page.locator('#yReceipt').inner_text()
+            page.locator('#yTiming button').first.click()
+            assert '1536' in page.locator('#yReceipt').inner_text()
+            page.locator('#yPair').select_option('4')
+            page.locator('#yShape').select_option(index=1)
+            assert '4089.0' in page.locator('#yApp').inner_text()
+            assert page.locator('#yCold tbody tr').count()==5
             page.locator('[data-page="models"]').click()
             assert page.locator('#heat tbody tr').count()==8
             page.locator('[data-page="live"]').click()

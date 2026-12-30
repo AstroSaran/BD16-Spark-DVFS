@@ -57,6 +57,9 @@ class Lab:
         payload['priors']=priors
         summary=ROOT/'evidence'/'transition_summary.csv'
         payload['transition']=read(summary) if summary.exists() else []
+        payload['yarn']=[json.loads(p.read_text()) for p in [ROOT/'evidence'/name for name in ('yarn_narrow.json','yarn_adaptive.json')] if p.is_file()]
+        path_alloc=ROOT/'evidence'/'yarn_profiles.json'
+        payload['alloc']=json.loads(path_alloc.read_text()) if path_alloc.is_file() else {}
         text=(ROOT/'dashboard.html').read_text(encoding='utf-8')
         for name in ('style.css','graph.js','topology.js','app.js'):
             text=text.replace('/*'+name+'*/',(ROOT/'console'/name).read_text(encoding='utf-8'))

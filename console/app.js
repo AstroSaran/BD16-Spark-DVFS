@@ -246,7 +246,7 @@ function models(){
 function page(target){
  stopReplay();document.querySelectorAll('main>section').forEach(e=>e.hidden=e.id!==target);
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===target));
- if(target==='replay')replay();if(target==='history')archive();if(target==='live')drawChart();
+ if(target==='yarn')showYarn();if(target==='replay')replay();if(target==='history')archive();if(target==='live')drawChart();
  window.scrollTo(0,0)
 }
 function cfg(){
@@ -298,3 +298,47 @@ function drawDelays(){
 $('openStudy').onclick=()=>page('replay');
 for(const k of ['dbeta','dpolicy','dmode'])$(k).onchange=drawDelays;
 drawDelays();filters();models();board=scene();start({job:'PageRank',n:510504,engine:'Browser',input:null,limit:120});
+
+function showYarn(){
+ const jobs=D.yarn||[];
+ if(!jobs.length){$('yarn').textContent='No YARN application records installed.';return}
+ const box=$('yShape');
+ if(!box.options.length)jobs.forEach((t,i)=>box.add(new Option((t.partitions||[16,8,24]).join(' → '),i)));
+ $('yPair').onchange=box.onchange=showYarn;
+ const t=jobs[+box.value], n=+$('yPair').value;
+ const pair=['fixed','sizing'].map(p=>t.jobs.find(j=>j.policy===p&&j.repeat===n));
+ const width=Math.max(pair[0].deadline_ms,...pair.map(j=>j.wall_ms));
+ const table=(el,cols,rows)=>{
+   const table=document.createElement('table');
+   for(const [i,r] of [cols,...rows].entries()){
+     const tr=(i===0?table.createTHead():i===1?table.createTBody():table.tBodies[0]).insertRow();
+     for(const cell of r){const td=document.createElement(i?'td':'th');td.textContent=cell;tr.append(td)}
+   }
+   $(el).replaceChildren(table)
+ };
+ $('yApp').textContent=t.app+'   ·   Deadline '+pair[0].deadline_ms.toFixed(1)+' ms';
+ $('ySource').href='https://github.com/AstroSaran/BD16-Spark-DVFS/actions/runs/'+Number(t.source_run);
+ $('yTiming').replaceChildren();
+ function inspect(a,b){
+   $('yTiming').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+   table('yReceipt',['Stage','Participating container','Node','vcores','MiB','Result'],a.containers.map(id=>[a.id,id,...t.containers[id],a.value]));
+ }
+ for(const [i,j] of pair.entries()){
+   const label=document.createElement('strong');
+   label.textContent=(i?'Adaptive sizing':'Fixed large')+'   ·   '+j.wall_ms.toFixed(1)+' ms   ·   '+(j.late?'Late':'On time');
+   const track=document.createElement('div');track.className='yTrack';
+   j.actions.forEach((a,k)=>{
+     const b=document.createElement('button');
+     b.className=a.index?'yLarge':'ySmall';
+     b.style.width=(a.elapsed/width*100)+'%';
+     b.textContent=(a.index?'L':'S')+' · '+Math.round(a.elapsed)+' ms';
+     b.title=['Find source block','Find target block','Count reverse edges'][k]+' · stage '+a.id;
+     b.onclick=()=>inspect(a,b);track.appendChild(b);
+   });
+   $('yTiming').append(label,track)
+ }
+ $('yTiming').querySelectorAll('button')[4].click();
+ const chosen=t.jobs.filter(j=>j.policy==='sizing'), actions=chosen.flatMap(j=>j.actions);
+ $('ySummary').textContent='Across five adaptive tests, '+actions.filter(a=>!a.index).length+' of 15 stages used small executors. '+chosen.filter(j=>j.late).length+' jobs were late. S = 1 vcore, 1,024 MiB. L = 2 vcores, 1,536 MiB.';
+ table('yCold',['Stage','Profile','Action (ms)','Participants','Crossing edges'],D.alloc.experiments.map((a,i)=>[a.stage,['Small · first','Small · repeat','Large · first','Large · repeat','Small · return'][i],a.duration_ms.toFixed(2),a.containers.length,a.cut]));
+}

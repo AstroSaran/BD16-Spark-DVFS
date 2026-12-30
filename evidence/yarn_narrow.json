@@ -1,0 +1,833 @@
+{
+  "master": "yarn",
+  "app": "application_1798645334304_0001",
+  "spark": "4.0.1",
+  "partitions": [
+    16,
+    1,
+    24
+  ],
+  "edges": 102101,
+  "containers": {
+    "container_1798645334304_0001_01_000002": [
+      "nm1",
+      1,
+      1024
+    ],
+    "container_1798645334304_0001_01_000004": [
+      "nm1",
+      1,
+      1024
+    ],
+    "container_1798645334304_0001_01_000003": [
+      "nm2",
+      1,
+      1024
+    ],
+    "container_1798645334304_0001_01_000005": [
+      "nm2",
+      1,
+      1024
+    ],
+    "container_1798645334304_0001_01_000007": [
+      "nm1",
+      2,
+      1536
+    ]
+  },
+  "units": "ms including orchestration; scoring uses requested vcore- and GiB-ms",
+  "hardware_energy": null,
+  "dvfs": false,
+  "logical_workers": 2,
+  "physical_hosts": 1,
+  "calibration": [
+    [
+      [
+        1143.156,
+        9145.248
+      ],
+      [
+        1008.936,
+        3531.2760000000003
+      ]
+    ],
+    [
+      [
+        171.544,
+        343.088
+      ],
+      [
+        156.321,
+        547.1235
+      ]
+    ],
+    [
+      [
+        1401.522,
+        11212.176
+      ],
+      [
+        1354.416,
+        4740.456
+      ]
+    ]
+  ],
+  "jobs": [
+    {
+      "policy": "cal-small",
+      "repeat": 0,
+      "wall_ms": 3056.297,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 5,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 1170.608,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 6,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 207.718,
+          "containers": [
+            "container_1798645334304_0001_01_000003"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 7,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 1677.916,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "cal-large",
+      "repeat": 0,
+      "wall_ms": 2681.103,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 8,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1008.936,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 9,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 199.689,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 10,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1472.442,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "cal-large",
+      "repeat": 1,
+      "wall_ms": 2617.533,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 11,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1106.765,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 12,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 156.321,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 13,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1354.416,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "cal-small",
+      "repeat": 1,
+      "wall_ms": 2716.279,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 14,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 1143.156,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 15,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 171.544,
+          "containers": [
+            "container_1798645334304_0001_01_000002"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 16,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 1401.522,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "cal-small",
+      "repeat": 2,
+      "wall_ms": 2450.429,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 17,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 959.781,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 18,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 149.459,
+          "containers": [
+            "container_1798645334304_0001_01_000003"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 19,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 1341.157,
+          "containers": [
+            "container_1798645334304_0001_01_000002",
+            "container_1798645334304_0001_01_000004",
+            "container_1798645334304_0001_01_000003",
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "cal-large",
+      "repeat": 2,
+      "wall_ms": 2336.893,
+      "deadline_ms": null,
+      "late": null,
+      "actions": [
+        {
+          "id": 20,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 886.461,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 21,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 142.234,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 22,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1308.17,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "fixed",
+      "repeat": 0,
+      "wall_ms": 2413.515,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 23,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 967.129,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 24,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 151.593,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 25,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1294.765,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "sizing",
+      "repeat": 0,
+      "wall_ms": 2324.238,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 26,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 896.036,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": 3590.532
+        },
+        {
+          "id": 27,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 177.404,
+          "containers": [
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 2048,
+          "remaining": 2694.483
+        },
+        {
+          "id": 28,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1250.764,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": 2517.068
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "sizing",
+      "repeat": 1,
+      "wall_ms": 2297.982,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 29,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 870.626,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": 3590.532
+        },
+        {
+          "id": 30,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 155.079,
+          "containers": [
+            "container_1798645334304_0001_01_000002"
+          ],
+          "value": 2048,
+          "remaining": 2719.895
+        },
+        {
+          "id": 31,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1272.232,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": 2564.805
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "fixed",
+      "repeat": 1,
+      "wall_ms": 2313.863,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 32,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 859.786,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 33,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 152.048,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 34,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1301.989,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "fixed",
+      "repeat": 2,
+      "wall_ms": 2304.798,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 35,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 898.576,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 36,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 149.698,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 37,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1256.476,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "sizing",
+      "repeat": 2,
+      "wall_ms": 2232.921,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 38,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 842.679,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": 3590.532
+        },
+        {
+          "id": 39,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 144.852,
+          "containers": [
+            "container_1798645334304_0001_01_000004"
+          ],
+          "value": 2048,
+          "remaining": 2747.843
+        },
+        {
+          "id": 40,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1245.349,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": 2602.973
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "sizing",
+      "repeat": 3,
+      "wall_ms": 2320.677,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 41,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 904.338,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": 3590.532
+        },
+        {
+          "id": 42,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 160.222,
+          "containers": [
+            "container_1798645334304_0001_01_000005"
+          ],
+          "value": 2048,
+          "remaining": 2686.184
+        },
+        {
+          "id": 43,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1256.087,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": 2525.952
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "fixed",
+      "repeat": 3,
+      "wall_ms": 2294.898,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 44,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 870.502,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 45,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 163.486,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 46,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1260.879,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "fixed",
+      "repeat": 4,
+      "wall_ms": 2273.578,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 47,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 826.308,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": null
+        },
+        {
+          "id": 48,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 144.863,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 2048,
+          "remaining": null
+        },
+        {
+          "id": 49,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1302.371,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": null
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    },
+    {
+      "policy": "sizing",
+      "repeat": 4,
+      "wall_ms": 2239.734,
+      "deadline_ms": 3779.509,
+      "late": false,
+      "actions": [
+        {
+          "id": 50,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 823.187,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 12302,
+          "remaining": 3590.532
+        },
+        {
+          "id": 51,
+          "profile": 1,
+          "index": 0,
+          "elapsed": 150.789,
+          "containers": [
+            "container_1798645334304_0001_01_000003"
+          ],
+          "value": 2048,
+          "remaining": 2767.334
+        },
+        {
+          "id": 52,
+          "profile": 2,
+          "index": 1,
+          "elapsed": 1265.723,
+          "containers": [
+            "container_1798645334304_0001_01_000007"
+          ],
+          "value": 1721,
+          "remaining": 2616.534
+        }
+      ],
+      "blocks": [
+        2,
+        6
+      ]
+    }
+  ],
+  "source_run": 52783181060,
+  "commit": "cc833347dc1101c5cdb1cd122a726ff9dea643a4"
+}
