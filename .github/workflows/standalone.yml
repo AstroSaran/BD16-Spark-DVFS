@@ -1,0 +1,46 @@
+name: Verify an offline demo from the public Spark archive
+on:
+  push:
+    branches: ['experiment/stage-forecast-20261221']
+    paths: ['BD16_Live.html', 'pack_dashboard.py', 'check_standalone.py', '.github/workflows/standalone.yml', 'evidence/*.json', 'console/**', 'serve.py', 'dashboard.html']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild public data and validate the exported demo
+        run: |
+          set -eu
+          python -S install_model.py
+          python -S serve.py --export run/BD16_Offline.html
+          if test -f BD16_Live.html; then
+            python -S pack_dashboard.py --check
+          else
+            python -S pack_dashboard.py
+          fi
+          python -m pip install -q playwright
+          python check_standalone.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BD16-Live
+          path: BD16_Live.html
+          if-no-files-found: error
+          retention-days: 30
+      - name: Export reproducible public dashboard source for review
+        run: |
+          python -S - <<'PY'
+          import json
+          from pathlib import Path
+          page=Path('BD16_Live.html').read_text(encoding='utf8')
+          for i in range(0,len(page),2400):
+              print('DEMO_SOURCE',i,json.dumps(page[i:i+2400]))
+          PY
