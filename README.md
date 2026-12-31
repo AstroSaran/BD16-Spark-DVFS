@@ -26,6 +26,8 @@ python -S pack_dashboard.py --check
 
 ## Verify the course report
 
+After installing the model registry, run `python -S extend.py` from the repository root to regenerate the 5,040 additional replays in `run/evaluation/ablation.csv` and the 156 summary rows in `run/evaluation/ablation.json`. Together with the original 4,320 held-out replays they reproduce the 13-policy comparison in Chapter 5. These replays estimate energy under a stated model. They are separate from the YARN jobs.
+
 From the repository root, run `python -S report_tables.py` using Python 3.11 or 3.12. The script reconstructs the paired timings, executor allocations and delay comparisons from the archived measurements. It needs no external packages or network access. Tables D.1 and D.2 use the original 80 simulated cases. Tables F.1 and F.2 use actual Spark and YARN records from a separate histogram experiment. The script never converts the YARN measurements into joules.
 
 ## What ran on YARN

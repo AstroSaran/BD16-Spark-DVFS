@@ -2,7 +2,7 @@ name: Build and verify an offline BD-16 research kit
 on:
   push:
     branches: ['experiment/stage-forecast-20261221']
-    paths: ['report_tables.py','.github/workflows/offline-kit.yml','BD16_Live.html','BD16_YARN_Demo.mp4']
+    paths: ['extend.py','report_tables.py','.github/workflows/offline-kit.yml','BD16_Live.html','BD16_YARN_Demo.mp4']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
           python -S install_model.py
           python -S transition_study.py
           python -S locality_baseline.py
+          python -S extend.py
           python -S report_tables.py | tee evidence/report_tables.txt
           python -S serve.py --export run/BD16_Offline.html
           python -S pack_dashboard.py --check
