@@ -24,6 +24,10 @@ python -S serve.py --export run/BD16_Offline.html
 python -S pack_dashboard.py --check
 ```
 
+## Verify the course report
+
+From the repository root, run `python -S report_tables.py` using Python 3.11 or 3.12. The script reconstructs the paired timings, executor allocations and delay comparisons from the archived measurements. It needs no external packages or network access. Tables D.1 and D.2 use the original 80 simulated cases. Tables F.1 and F.2 use actual Spark and YARN records from a separate histogram experiment. The script never converts the YARN measurements into joules.
+
 ## What ran on YARN
 
 The [lab workflow](.github/workflows/yarn-lab.yml) provisions a ResourceManager and two NodeManagers on one isolated Docker network. It downloads the checksum-verified Stanford graph, works with the 102,101-edge stride-50 sample and uses shared local staging. The [submission script](yarn-lab/submit.sh) runs Spark 4.0.1 on Hadoop 3.4.1 with Java 17, `--master yarn`, dynamic allocation and shuffle tracking. To repeat it on a disposable Ubuntu runner, select the lab workflow on this experiment branch if available, or follow its preparation and launch steps on a fresh Linux Docker host with GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, JAVA_HOME and RUNNER_TEMP defined.
